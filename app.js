@@ -1016,7 +1016,10 @@
       const data = await res.json();
       if (!data.ok) throw new Error(data.error || "Lỗi không xác định");
       try { localStorage.setItem("ip_last_order", String(data.orderCode)); } catch (e) {}
-      location.href = data.checkoutUrl || (base + "ket-qua.html?orderCode=" + encodeURIComponent(data.orderCode) + "&chat=1");
+      // chỉ chuyển khách tới trang thanh toán của PayPal / payOS, không đi link lạ
+      const pay = (() => { try { const u = new URL(data.checkoutUrl); return u.protocol === "https:" && /(^|\.)(paypal\.com|payos\.vn)$/.test(u.hostname) ? u.href : ""; } catch (e) { return ""; } })();
+      if (data.checkoutUrl && !pay) throw new Error(INTL ? "Unexpected payment link" : "Link thanh toán không hợp lệ");
+      location.href = pay || (base + "ket-qua.html?orderCode=" + encodeURIComponent(data.orderCode) + "&chat=1");
     } catch (ex) {
       err.innerHTML = INTL
         ? `Could not place the order: ${esc(ex.message)}.<br>Please try again, or message us on <a href="${C.contact.instagram}" target="_blank" rel="noopener">Instagram</a>.`
