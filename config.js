@@ -9,6 +9,27 @@ window.INTOPAWS = {
   // Dán link Web App của Google Apps Script vào đây (xem HUONG-DAN.md, bước 3)
   API_URL: "https://script.google.com/macros/s/AKfycbxbVRxWuR1fuKQapcVyJSo4YwI-6YygyhW0QVMc8ULI4Bn1IM_5oN8o5hTkHTYPK2gHPQ/exec",
 
+  /* ---------- BÁN QUỐC TẾ (USD · PayPal) ----------
+     Giá USD mỗi món = làm tròn lên ((giá VND / RATE + FIX) / (1 - FEE)) rồi trừ 0.01  → vd 319K = $14.99
+     (đã cộng sẵn phí PayPal ~4.4% + chênh lệch đổi tiền ~4% + dự phòng).
+     Nhớ sửa GIỐNG HỆT hằng INTL trong Apps Script (file PayPal.gs): server tính lại tiền theo đó. */
+  INTL: {
+    RATE: 25700,           // 1 USD = ? VND (để thấp hơn tỷ giá ngân hàng một chút cho an toàn)
+    FEE: 0.104,            // % phí PayPal + chênh lệch đổi tiền
+    FIX: 0.30,             // phí cố định PayPal mỗi đơn (USD)
+    // trọng lượng tính cước mỗi món (kg, đã gồm hộp). Bát to nên hãng ship tính theo thể tích.
+    weight: { "bat-bong": 1.0, "bat-sao": 1.0, "bat-jelly": 1.5, default: 0.1 },
+    // phí ship quốc tế theo tổng cân (USD) — ƯỚC TÍNH theo giá gửi tiết kiệm đi Mỹ, sửa khi có báo giá thật
+    shipTable: [[0.5, 37], [1, 51], [1.5, 63], [2, 73]],
+    shipPerExtraHalfKg: 10,
+    // nước nhận hàng (mã ISO 2 chữ). Thêm / bớt tuỳ ý, nhớ sửa cả trong PayPal.gs.
+    countries: [
+      ["US", "United States"], ["CA", "Canada"], ["GB", "United Kingdom"], ["AU", "Australia"], ["NZ", "New Zealand"],
+      ["SG", "Singapore"], ["MY", "Malaysia"], ["TH", "Thailand"], ["PH", "Philippines"], ["JP", "Japan"], ["KR", "South Korea"],
+      ["TW", "Taiwan"], ["HK", "Hong Kong"], ["DE", "Germany"], ["FR", "France"], ["NL", "Netherlands"], ["IT", "Italy"], ["ES", "Spain"]
+    ]
+  },
+
   SHIP_FEE: 14000,          // ship toàn quốc
   FREESHIP_FROM: 399000,    // freeship cho đơn từ 399K (tính trên tiền hàng)
 
