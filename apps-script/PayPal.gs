@@ -1,16 +1,15 @@
 /* ============================================================
    intoPaws Studio — BÁN QUỐC TẾ QUA PAYPAL (Google Apps Script)
-   Dán file này thành một file mới tên "PayPal.gs" trong project Apps Script
-   đang chạy web (cùng project với Code.gs).
+   File này nằm cùng project với Mã.gs (Code.gs).
 
-   KHÓA BÍ MẬT KHÔNG ĐỂ Ở ĐÂY. Vào Project Settings → Script Properties, thêm:
+   KHÓA BÍ MẬT KHÔNG ĐỂ Ở ĐÂY. Vào Cài đặt dự án → Thuộc tính tập lệnh (Script Properties), thêm:
      PAYPAL_CLIENT_ID = <Client ID>
      PAYPAL_SECRET    = <Secret>          ← chỉ bạn tự dán, không gửi cho ai
      PAYPAL_ENV       = sandbox           ← đổi thành live khi bán thật
 
    Luồng:
-   1. Web gửi createOrder (market = "intl") → intlCreateOrder_() tính lại tiền USD
-      từ bảng giá VND trên server + phí ship theo nước, tạo đơn PayPal, trả link thanh toán.
+   1. Web gửi createOrder (market = "intl") → createOrder_ gọi intlQuoteLines_() tính lại tiền USD
+      từ bảng giá VND trên server + phí ship theo nước, rồi intlCreate_() tạo đơn PayPal, trả link thanh toán.
    2. Khách trả trên trang PayPal → PayPal đưa về ket-qua.html?orderCode=...&pp=1
    3. ket-qua.html gọi checkOrder → intlCheckOrder_() "capture" (thu tiền) và kiểm tra
       PayPal nhận ĐÚNG số tiền server đã tính, rồi mới báo PAID.
@@ -40,25 +39,66 @@ function intlShip_(items) {
 }
 
 /**
- * Tính lại toàn bộ đơn bằng USD.
- * @param items   mảng {productId, qty, options} khách gửi lên (KHÔNG tin giá từ web)
- * @param country mã nước 2 chữ
- * @param priceVnd hàm (productId) => giá VND trên server (lấy từ bảng PRICES trong Code.gs)
- * @param charmVnd giá charm VND trên server
+ * Đổi các dòng hàng đã kiểm tra trong createOrder_ (Mã.gs) sang USD.
+ * lines: [{ p: PRICES[...], qty, charm, ... }] — GHI ĐÈ l.unit / l.total thành USD.
+ * Trả { lines, sub, ship, total, currency }.
  */
-function intlQuote_(items, country, priceVnd, charmVnd) {
-  if (INTL.countries.indexOf(country) < 0) throw new Error("We don't ship to this country yet");
-  if (!items || !items.length) throw new Error("Cart is empty");
-  const lines = items.map(function (it) {
-    const vnd = priceVnd(it.productId);
-    if (!vnd) throw new Error("Unknown product: " + it.productId);
-    const qty = Math.max(1, Math.min(20, parseInt(it.qty, 10) || 1));
-    const unit = cents_(intlUsd_(vnd) + (it.options && it.options.charm ? intlUsd_(charmVnd) : 0));
-    return { productId: it.productId, qty: qty, unit: unit, total: cents_(unit * qty) };
+function intlQuoteLines_(lines, country) {
+  if (INTL.countries.indexOf(country) < 0) throw new Error("Sorry, we don't ship to this country yet");
+  lines.forEach(function (l) {
+    l.unit = cents_(intlUsd_(l.p.price) + (l.charm ? intlUsd_(CHARM_PRICE) : 0));
+    l.total = cents_(l.unit * l.qty);
   });
   const sub = cents_(lines.reduce(function (s, l) { return s + l.total; }, 0));
-  const ship = intlShip_(lines);
+  const ship = intlShip_(lines.map(function (l) { return { productId: l.it.productId, qty: l.qty }; }));
   return { lines: lines, sub: sub, ship: ship, total: cents_(sub + ship), currency: "USD" };
+}
+
+// chỉ cho PayPal đưa khách về đúng web của shop
+const INTL_SITE = "https://intopaws.store/";
+function safeUrl_(u) { u = String(u || ""); return u.indexOf(INTL_SITE) === 0 ? u : INTL_SITE + "ket-qua.html"; }
+
+/** Gọi trong createOrder_ sau khi đã ghi Sheet. */
+function intlCreate_(orderCode, quote, body) {
+  let pp;
+  try {
+    pp = paypalCreateOrder_(orderCode, quote, safeUrl_(body.returnUrl), safeUrl_(body.cancelUrl || body.returnUrl));
+    if (!pp.approveUrl) throw new Error("no approve link");
+  } catch (e) {
+    console.error("PayPal create", e);
+    setPayStatus_(orderCode, "Lỗi tạo thanh toán");
+    throw new Error("PayPal is unavailable right now, please try again");
+  }
+  PropertiesService.getScriptProperties().setProperty("pp_" + orderCode, JSON.stringify({ id: pp.paypalOrderId, total: quote.total }));
+  return { ok: true, orderCode: orderCode, amount: quote.total, currency: "USD", checkoutUrl: pp.approveUrl };
+}
+
+/** Gọi trong checkOrder_ khi đơn là đơn PayPal. */
+function intlCheckOrder_(orderCode, info, base, pp) {
+  base.currency = "USD";
+  if (info.pay === "Đã thanh toán") return Object.assign(base, { status: "PAID" });
+  if (info.pay === "Đã huỷ") return Object.assign(base, { status: "CANCELLED" });
+  const r = paypalCaptureAndVerify_(pp.id, pp.total);
+  if (r.status === "PAID") {
+    appendNote_(orderCode, "PayPal " + r.captureId + " · " + r.payerEmail + " · giao tới: " + r.shipAddress);
+    markPaid_(orderCode);
+    return Object.assign(base, { status: "PAID", amount: r.amount });
+  }
+  if (r.warning) appendNote_(orderCode, "⚠ " + r.warning);
+  if (r.status === "CANCELLED") { setPayStatus_(orderCode, "Đã huỷ"); return Object.assign(base, { status: "CANCELLED" }); }
+  return Object.assign(base, { status: "PENDING" });
+}
+
+/** Ghi thêm vào cột "Ghi chú đơn" ở dòng đầu của đơn. */
+function appendNote_(orderCode, text) {
+  const sh = getSheet_(), n = sh.getLastRow(); if (n < 2) return;
+  const codes = sh.getRange(2, COL("Mã đơn"), n - 1, 1).getValues();
+  for (let i = 0; i < codes.length; i++) if (String(codes[i][0]) === String(orderCode)) {
+    const cell = sh.getRange(i + 2, COL("Ghi chú đơn"));
+    const old = String(cell.getValue() || "");
+    if (old.indexOf(text) < 0) cell.setValue(old ? old + "\n" + text : text);
+    return;
+  }
 }
 
 /* ---------- gọi API PayPal ---------- */
@@ -89,19 +129,15 @@ function paypalToken_() {
 function paypalFetch_(method, path, body, requestId) {
   const headers = { Authorization: "Bearer " + paypalToken_(), "Content-Type": "application/json" };
   if (requestId) headers["PayPal-Request-Id"] = requestId;   // gửi lại cùng id = không bị tạo / thu tiền 2 lần
-  const res = UrlFetchApp.fetch(paypalBase_() + path, {
-    method: method, headers: headers, muteHttpExceptions: true,
-    payload: body ? JSON.stringify(body) : undefined
-  });
+  const opts = { method: method, headers: headers, muteHttpExceptions: true };
+  if (body) opts.payload = JSON.stringify(body);
+  const res = UrlFetchApp.fetch(paypalBase_() + path, opts);
   const text = res.getContentText();
   return { code: res.getResponseCode(), data: text ? JSON.parse(text) : {} };
 }
 
-/**
- * Tạo đơn PayPal. Trả { paypalOrderId, approveUrl }.
- * names: hàm (productId) => tên hiển thị (tiếng Anh nếu có)
- */
-function paypalCreateOrder_(orderCode, quote, returnUrl, cancelUrl, names) {
+/** Tạo đơn PayPal. Trả { paypalOrderId, approveUrl }. */
+function paypalCreateOrder_(orderCode, quote, returnUrl, cancelUrl) {
   const sep = returnUrl.indexOf("?") < 0 ? "?" : "&";
   const body = {
     intent: "CAPTURE",
@@ -118,7 +154,7 @@ function paypalCreateOrder_(orderCode, quote, returnUrl, cancelUrl, names) {
         }
       },
       items: quote.lines.map(function (l) {
-        return { name: String(names(l.productId)).slice(0, 127), quantity: String(l.qty),
+        return { name: String(l.p.name).slice(0, 127), quantity: String(l.qty),
                  unit_amount: { currency_code: "USD", value: l.unit.toFixed(2) }, category: "PHYSICAL_GOODS" };
       })
     }],
@@ -131,7 +167,7 @@ function paypalCreateOrder_(orderCode, quote, returnUrl, cancelUrl, names) {
     } } }
   };
   const r = paypalFetch_("post", "/v2/checkout/orders", body, "create-" + orderCode);
-  if (r.code >= 300) throw new Error("PayPal could not create the order");
+  if (r.code >= 300) throw new Error("PayPal could not create the order: " + JSON.stringify(r.data).slice(0, 300));
   const link = (r.data.links || []).filter(function (x) { return x.rel === "payer-action" || x.rel === "approve"; })[0];
   return { paypalOrderId: r.data.id, approveUrl: link && link.href };
 }
@@ -163,10 +199,11 @@ function paypalCaptureAndVerify_(paypalOrderId, expectedTotal) {
   };
 }
 
-/* ---------- chạy thử (chọn hàm này rồi bấm Run trong trình soạn Apps Script) ---------- */
+/* ---------- chạy thử: chọn hàm testPayPalSetup rồi bấm "Chạy" ---------- */
 function testPayPalSetup() {
-  const q = intlQuote_([{ productId: "bat-bong", qty: 1, options: {} }, { productId: "san-moc-khoa", qty: 2, options: {} }], "US",
-    function (id) { return { "bat-bong": 319000, "san-moc-khoa": 97000 }[id]; }, 49000);
-  Logger.log(JSON.stringify(q));                  // mong đợi: sub 24.97, ship 63, total 87.97
-  Logger.log("Token OK: " + !!paypalToken_());    // mong đợi: true (Client ID / Secret đúng)
+  const lines = [{ p: PRICES["bat-bong"], qty: 1, charm: false, it: { productId: "bat-bong" } },
+                 { p: PRICES["san-moc-khoa"], qty: 2, charm: false, it: { productId: "san-moc-khoa" } }];
+  const q = intlQuoteLines_(lines, "US");
+  Logger.log("Tiền hàng " + q.sub + " · ship " + q.ship + " · tổng " + q.total + " USD");   // mong đợi 24.97 · 63 · 87.97
+  Logger.log("Kết nối PayPal: " + (paypalToken_() ? "OK" : "lỗi"));
 }
