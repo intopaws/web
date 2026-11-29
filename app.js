@@ -15,7 +15,7 @@
   })();
   const INTL = MARKET === "intl", X = C.INTL;
   // giá 1 món theo thị trường (giá gốc trong config là VND)
-  const usd = v => Math.ceil((v / X.RATE + X.FIX) / (1 - X.FEE)) - 0.01;
+  const usd = v => Math.ceil((v / X.RATE + X.FIX) / (1 - X.FEE) * (X.MARKUP || 1)) - 0.01;
   const P = v => INTL ? usd(v) : v;
   const cents = n => Math.round(n * 100) / 100;
   const fmt = n => INTL ? "$" + cents(n).toFixed(2) : n.toLocaleString("vi-VN") + "đ";

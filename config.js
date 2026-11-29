@@ -10,13 +10,14 @@ window.INTOPAWS = {
   API_URL: "https://script.google.com/macros/s/AKfycbxbVRxWuR1fuKQapcVyJSo4YwI-6YygyhW0QVMc8ULI4Bn1IM_5oN8o5hTkHTYPK2gHPQ/exec",
 
   /* ---------- BÁN QUỐC TẾ (USD · PayPal) ----------
-     Giá USD mỗi món = làm tròn lên ((giá VND / RATE + FIX) / (1 - FEE)) rồi trừ 0.01  → vd 319K = $14.99
+     Giá USD mỗi món = làm tròn lên ((giá VND / RATE + FIX) / (1 - FEE) × MARKUP) rồi trừ 0.01  → vd 319K = $17.99
      (đã cộng sẵn phí PayPal ~4.4% + chênh lệch đổi tiền ~4% + dự phòng).
      Nhớ sửa GIỐNG HỆT hằng INTL trong Apps Script (file PayPal.gs): server tính lại tiền theo đó. */
   INTL: {
     RATE: 25700,           // 1 USD = ? VND (để thấp hơn tỷ giá ngân hàng một chút cho an toàn)
     FEE: 0.104,            // % phí PayPal + chênh lệch đổi tiền
     FIX: 0.30,             // phí cố định PayPal mỗi đơn (USD)
+    MARKUP: 1.20,          // giá bán quốc tế cao hơn bao nhiêu (1.20 = +20%). Chỉ áp cho giá món, không áp cho phí ship
     // trọng lượng tính cước mỗi món (kg, đã gồm hộp). Bát to nên hãng ship tính theo thể tích.
     weight: { "bat-bong": 1.0, "bat-sao": 1.0, "bat-jelly": 1.5, default: 0.1 },
     // phí ship quốc tế theo tổng cân (USD) — ƯỚC TÍNH theo giá gửi tiết kiệm đi Mỹ, sửa khi có báo giá thật
