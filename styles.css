@@ -1578,3 +1578,15 @@ mark.marker, .marker { background: linear-gradient(100deg, transparent 2%, rgba(
 .intl-only { display: none; }
 html.intl .intl-only { display: block; }
 .form select { width: 100%; min-height: 44px; font: inherit; padding: .5em .7em; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: inherit; }
+
+/* ---- VietQR trên trang kết quả ---- */
+.qr-box { margin-top: 1.2rem; text-align: center; }
+.qr-box .qr-h { letter-spacing: .08em; color: var(--slate); margin-bottom: .6rem; }
+.qr-box .qr-h, .qr-box .qr-amt, .qr-box > p { text-align: center; }
+.qr-box .qr { display: block; width: fit-content; margin: 0 auto; padding: 10px; background: #fff; border: 1px solid var(--line); border-radius: 10px; }
+.qr-box .qr svg { display: block; width: 240px; height: 240px; }
+.qr-box .qr-amt { font-size: 1.6rem; font-weight: 600; margin: .6rem 0; }
+.qr-info { display: grid; grid-template-columns: auto 1fr; gap: .35rem .8rem; text-align: left; max-width: 380px; margin: 0 auto 1rem; }
+.qr-info dt { color: var(--slate); font-size: .9rem; }
+.qr-info dd { margin: 0; word-break: break-all; }
+.copy { margin-left: .4rem; padding: .1rem .5rem; font-size: .72rem; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); color: var(--brown); cursor: pointer; }

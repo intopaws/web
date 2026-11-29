@@ -221,3 +221,19 @@ function testPayPalSetup() {
   Logger.log("Tiền hàng " + q.sub + " · ship " + q.ship + " · tổng " + q.total + " USD");   // mong đợi 29.97 · 63 · 92.97
   Logger.log("Kết nối PayPal: " + (paypalToken_() ? "OK" : "lỗi"));
 }
+
+/* ---------- CHUYỂN KHOẢN VIETQR cho khách VN (shop xác nhận tay khi tiền về) ----------
+   Script Properties (bạn tự nhập):
+     VN_BANK_BIN     = mã ngân hàng 6 số theo NAPAS (vd Vietcombank 970436)
+     VN_ACCOUNT_NO   = số tài khoản nhận tiền
+     VN_ACCOUNT_NAME = tên chủ tài khoản (in hoa, không dấu)
+     VN_BANK_NAME    = tên ngân hàng hiện cho khách (vd Vietcombank)
+   Chưa nhập đủ thì web vẫn chạy như cũ (shop nhắn khách thông tin chuyển khoản). */
+function vnPay_(orderCode) {
+  const p = PropertiesService.getScriptProperties();
+  const bin = String(p.getProperty("VN_BANK_BIN") || "").trim();
+  const acc = String(p.getProperty("VN_ACCOUNT_NO") || "").replace(/\s/g, "");
+  if (!/^\d{6}$/.test(bin) || !/^[0-9A-Za-z]{4,19}$/.test(acc)) return null;
+  return { bin: bin, acc: acc, name: String(p.getProperty("VN_ACCOUNT_NAME") || "").slice(0, 50),
+           bank: String(p.getProperty("VN_BANK_NAME") || "").slice(0, 40), memo: "IP" + orderCode };
+}

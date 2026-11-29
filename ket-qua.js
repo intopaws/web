@@ -13,6 +13,71 @@
   const money = d => d.currency === "USD" ? "$" + Number(d.amount || 0).toFixed(2) + " USD" : Number(d.amount || 0).toLocaleString("vi-VN") + "đ";
 
   function show(html) { box.innerHTML = html; }
+
+  /* ---- VietQR (chuẩn NAPAS 247): mã QR chuyển khoản có sẵn số tiền + nội dung ---- */
+  const tlv = (id, v) => id + String(v.length).padStart(2, "0") + v;
+  function crc16(str) {
+    let c = 0xFFFF;
+    for (let i = 0; i < str.length; i++) {
+      c ^= str.charCodeAt(i) << 8;
+      for (let j = 0; j < 8; j++) c = c & 0x8000 ? ((c << 1) ^ 0x1021) & 0xFFFF : (c << 1) & 0xFFFF;
+    }
+    return c.toString(16).toUpperCase().padStart(4, "0");
+  }
+  function vietqr(p) {
+    const acct = tlv("00", "A000000727") + tlv("01", tlv("00", p.bin) + tlv("01", p.acc)) + tlv("02", "QRIBFTTA");
+    const body = tlv("00", "01") + tlv("01", "12") + tlv("38", acct) + tlv("53", "704") +
+      tlv("54", String(p.amount)) + tlv("58", "VN") + tlv("62", tlv("08", p.memo)) + "6304";
+    return body + crc16(body);
+  }
+  function qrSvg(q) {
+    const n = q.size, b = 4; let d = "";
+    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) d += `M${c + b},${r + b}h1v1h-1z`;
+    return `<svg viewBox="0 0 ${n + 2 * b} ${n + 2 * b}" width="240" height="240" shape-rendering="crispEdges" role="img" aria-label="Mã VietQR thanh toán">
+      <rect width="100%" height="100%" fill="#fff"/><path d="${d}" fill="#1b1210"/></svg>`;
+  }
+  function qrPng(q) {
+    const n = q.size, b = 4, s = 10, cv = document.createElement("canvas");
+    cv.width = cv.height = (n + 2 * b) * s;
+    const g = cv.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, cv.width, cv.height); g.fillStyle = "#1b1210";
+    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) g.fillRect((c + b) * s, (r + b) * s, s, s);
+    return cv.toDataURL("image/png");
+  }
+  // thông tin chuyển khoản do máy chủ trả về lúc đặt đơn (app.js lưu tạm trong tab này)
+  function payInfo(code) {
+    try {
+      const p = JSON.parse(sessionStorage.getItem("ip_pay") || "null");
+      if (!p || String(p.code) !== String(code)) return null;
+      p.amount = Math.round(Number(p.amount));
+      if (!/^\d{6}$/.test(p.bin) || !/^[0-9A-Za-z]{4,19}$/.test(p.acc) || !/^[A-Z0-9]{1,25}$/.test(p.memo) || !(p.amount > 0)) return null;
+      return p;
+    } catch (e) { return null; }
+  }
+  const escH = v => String(v == null ? "" : v).replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+  function qrBlock(p) {
+    const q = window.IPQR && window.IPQR(vietqr(p));
+    if (!q) return "";
+    const vnd = p.amount.toLocaleString("vi-VN") + "đ";
+    return `<div class="box qr-box">
+        <p class="mono qr-h">[ QUÉT MÃ ĐỂ THANH TOÁN ]</p>
+        <div class="qr">${qrSvg(q)}</div>
+        <p class="qr-amt">${vnd}</p>
+        <dl class="qr-info">
+          <dt>Nội dung CK</dt><dd><b>${escH(p.memo)}</b> <button type="button" class="copy mono" data-copy="${escH(p.memo)}">chép</button></dd>
+          ${p.bank ? `<dt>Ngân hàng</dt><dd>${escH(p.bank)}</dd>` : ""}
+          <dt>Số tài khoản</dt><dd>${escH(p.acc)} <button type="button" class="copy mono" data-copy="${escH(p.acc)}">chép</button></dd>
+          ${p.name ? `<dt>Chủ tài khoản</dt><dd>${escH(p.name)}</dd>` : ""}
+          <dt>Số tiền</dt><dd>${vnd} <button type="button" class="copy mono" data-copy="${p.amount}">chép</button></dd>
+        </dl>
+        <p><a class="btn" download="intopaws-${escH(p.memo)}.png" href="${qrPng(q)}">Lưu ảnh mã QR</a></p>
+        <p class="small">Mở app ngân hàng, MoMo hoặc ZaloPay → <b>Quét mã</b> (đặt trên điện thoại thì lưu ảnh rồi chọn <b>quét từ ảnh</b>).
+          Số tiền và nội dung đã điền sẵn, bạn giữ nguyên giúp mình nhé. Shop thấy tiền về sẽ nhắn xác nhận đơn qua IG/Zalo 🩵</p>
+      </div>`;
+  }
+  box.addEventListener("click", e => {
+    const b = e.target.closest("[data-copy]"); if (!b) return;
+    const done = () => { const t = b.textContent; b.textContent = "đã chép ✓"; setTimeout(() => b.textContent = t, 1500); };
+    if (navigator.clipboard) navigator.clipboard.writeText(b.dataset.copy).then(done, () => {}); });
   function success(d) {
     try { localStorage.removeItem("ip_cart"); localStorage.removeItem("ip_last_order"); } catch (e) {}
     if (EN || d.currency === "USD") return show(`<figure class="frame polaroid"><img src="images/hero-meo-an.jpg" alt=""><figcaption>thank you!</figcaption></figure>
@@ -55,13 +120,15 @@
   if (q.get("chat") && code) {
     try { localStorage.removeItem("ip_cart"); localStorage.removeItem("ip_last_order"); } catch (e) {}
     document.title = "Đặt hàng thành công — intoPaws Studio";
+    const pay = payInfo(code);
     show(`<figure class="frame polaroid"><img src="images/hero-meo-an.jpg" alt=""><figcaption>cảm ơn bạn nhen!</figcaption></figure>
       <h1 class="title" style="font-size:3.4rem">đặt hàng thành công</h1>
       <div class="box">
         <p><b>Mã đơn:</b> ${String(code).replace(/\D/g, "")}</p>
-        <p>Shop sẽ nhắn bạn qua <b>IG/Zalo</b> bạn đã để lại để xác nhận đơn và gửi thông tin chuyển khoản nhen 🩵</p>
+        ${pay ? "<p>Bạn chuyển khoản theo mã QR bên dưới để hoàn tất đơn nhé.</p>" : "<p>Shop sẽ nhắn bạn qua <b>IG/Zalo</b> bạn đã để lại để xác nhận đơn và gửi thông tin chuyển khoản nhen 🩵</p>"}
         <p class="small">Cần hỏi gì thêm, bạn nhắn ${contact} kèm mã đơn nhé.</p>
       </div>
+      ${pay ? qrBlock(pay) : ""}
       <p style="margin-top:1.5rem"><a class="btn" href="./">Về trang chủ</a></p>`);
     return;
   }
