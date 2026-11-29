@@ -26,6 +26,19 @@ const INTL = {
   countries: ["US", "CA", "GB", "AU", "NZ", "SG", "MY", "TH", "PH", "JP", "KR", "TW", "HK", "DE", "FR", "NL", "IT", "ES"]
 };
 
+// Tên tiếng Anh hiện trên hoá đơn PayPal của khách (không có thì dùng tên tiếng Việt)
+const INTL_NAMES = {
+  "bat-sao": "Star Bowl", "bat-bong": "Flower Bowl", "bat-jelly": "Jelly Bowl",
+  "moc-khoa-resin": "Hand-painted Pet Keychain (resin)",
+  "cookie-moc-khoa": "Cookie Keychain - drawn from your pet",
+  "cookie-pop": "Cookie Phone Grip - drawn from your pet",
+  "cookie-pop-click": "Cookie Phone Grip with clicker - drawn from your pet",
+  "san-moc-khoa": "Cookie Keychain - ready-made",
+  "san-pop": "Cookie Phone Grip - ready-made",
+  "san-pop-click": "Cookie Phone Grip with clicker - ready-made",
+  "noel-charm": "Christmas Charm 2026"
+};
+
 /* ---------- tính tiền (server là nơi quyết định giá) ---------- */
 function intlUsd_(vnd) { return Math.ceil((vnd / INTL.RATE + INTL.FIX) / (1 - INTL.FEE)) - 0.01; }
 function cents_(n) { return Math.round(n * 100) / 100; }
@@ -154,7 +167,7 @@ function paypalCreateOrder_(orderCode, quote, returnUrl, cancelUrl) {
         }
       },
       items: quote.lines.map(function (l) {
-        return { name: String(l.p.name).slice(0, 127), quantity: String(l.qty),
+        return { name: String(INTL_NAMES[l.it.productId] || l.p.name).slice(0, 127) + (l.charm ? " + engraved charm" : ""), quantity: String(l.qty),
                  unit_amount: { currency_code: "USD", value: l.unit.toFixed(2) }, category: "PHYSICAL_GOODS" };
       })
     }],
