@@ -1023,6 +1023,8 @@
       // chỉ chuyển khách tới trang thanh toán của PayPal / payOS, không đi link lạ
       const pay = (() => { try { const u = new URL(data.checkoutUrl); return u.protocol === "https:" && /(^|\.)(paypal\.com|payos\.vn)$/.test(u.hostname) ? u.href : ""; } catch (e) { return ""; } })();
       if (data.checkoutUrl && !pay) throw new Error(INTL ? "Unexpected payment link" : "Link thanh toán không hợp lệ");
+      // khách VN chuyển khoản: giữ thông tin VietQR máy chủ trả về để trang kết quả vẽ mã QR
+      if (!pay && data.pay) { try { sessionStorage.setItem("ip_pay", JSON.stringify(Object.assign({ code: String(data.orderCode), amount: data.amount }, data.pay))); } catch (e) {} }
       location.href = pay || (base + "ket-qua.html?orderCode=" + encodeURIComponent(data.orderCode) + "&chat=1");
     } catch (ex) {
       err.innerHTML = INTL
