@@ -1590,3 +1590,11 @@ html.intl .intl-only { display: block; }
 .qr-info dt { color: var(--slate); font-size: .9rem; }
 .qr-info dd { margin: 0; word-break: break-all; }
 .copy { margin-left: .4rem; padding: .1rem .5rem; font-size: .72rem; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); color: var(--brown); cursor: pointer; }
+
+/* ===== điện thoại / iPad dọc: nút menu ☰ nằm bên phải, giữa USD·EN và giỏ ===== */
+@media (max-width: 820px) {
+  .topbar .brand { order: 0; margin-right: auto; }
+  .topbar .market-btn { order: 1; margin-left: 0; }
+  .topbar .menu-btn { order: 2; margin-left: 0; }
+  .topbar .cart-btn { order: 3; margin-left: 0; }
+}
