@@ -218,6 +218,6 @@ function testPayPalSetup() {
   const lines = [{ p: PRICES["bat-bong"], qty: 1, charm: false, it: { productId: "bat-bong" } },
                  { p: PRICES["san-moc-khoa"], qty: 2, charm: false, it: { productId: "san-moc-khoa" } }];
   const q = intlQuoteLines_(lines, "US");
-  Logger.log("Tiền hàng " + q.sub + " · ship " + q.ship + " · tổng " + q.total + " USD");   // mong đợi 27.97 · 63 · 90.97
+  Logger.log("Tiền hàng " + q.sub + " · ship " + q.ship + " · tổng " + q.total + " USD");   // mong đợi 29.97 · 63 · 92.97
   Logger.log("Kết nối PayPal: " + (paypalToken_() ? "OK" : "lỗi"));
 }
