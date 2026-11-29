@@ -20,6 +20,7 @@ const INTL = {
   RATE: 25700,
   FEE: 0.104,
   FIX: 0.30,
+  MARKUP: 1.20,   // giá quốc tế +20% (chỉ giá món, không áp phí ship)
   weight: { "bat-bong": 1.0, "bat-sao": 1.0, "bat-jelly": 1.5, default: 0.1 },
   shipTable: [[0.5, 37], [1, 51], [1.5, 63], [2, 73]],
   shipPerExtraHalfKg: 10,
@@ -40,7 +41,7 @@ const INTL_NAMES = {
 };
 
 /* ---------- tính tiền (server là nơi quyết định giá) ---------- */
-function intlUsd_(vnd) { return Math.ceil((vnd / INTL.RATE + INTL.FIX) / (1 - INTL.FEE)) - 0.01; }
+function intlUsd_(vnd) { return Math.ceil((vnd / INTL.RATE + INTL.FIX) / (1 - INTL.FEE) * (INTL.MARKUP || 1)) - 0.01; }
 function cents_(n) { return Math.round(n * 100) / 100; }
 
 function intlShip_(items) {
@@ -217,6 +218,6 @@ function testPayPalSetup() {
   const lines = [{ p: PRICES["bat-bong"], qty: 1, charm: false, it: { productId: "bat-bong" } },
                  { p: PRICES["san-moc-khoa"], qty: 2, charm: false, it: { productId: "san-moc-khoa" } }];
   const q = intlQuoteLines_(lines, "US");
-  Logger.log("Tiền hàng " + q.sub + " · ship " + q.ship + " · tổng " + q.total + " USD");   // mong đợi 24.97 · 63 · 87.97
+  Logger.log("Tiền hàng " + q.sub + " · ship " + q.ship + " · tổng " + q.total + " USD");   // mong đợi 29.97 · 63 · 92.97
   Logger.log("Kết nối PayPal: " + (paypalToken_() ? "OK" : "lỗi"));
 }
