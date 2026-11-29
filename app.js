@@ -3,8 +3,30 @@
   const C = window.INTOPAWS;
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
-  const fmt = n => n.toLocaleString("vi-VN") + "đ";
-  const k = n => Math.round(n / 1000) + "K";
+  /* ---- thị trường: "vn" (VND, nhắn tin / chuyển khoản) hoặc "intl" (USD, PayPal) ---- */
+  const MARKET = (() => {
+    try { const m = localStorage.getItem("ip_market"); if (m === "vn" || m === "intl") return m; } catch (e) {}
+    const tz = (Intl.DateTimeFormat().resolvedOptions().timeZone || "");
+    return /^vi\b/i.test(navigator.language || "") || /Ho_Chi_Minh|Saigon/.test(tz) ? "vn" : "intl";
+  })();
+  const INTL = MARKET === "intl", X = C.INTL;
+  // giá 1 món theo thị trường (giá gốc trong config là VND)
+  const usd = v => Math.ceil((v / X.RATE + X.FIX) / (1 - X.FEE)) - 0.01;
+  const P = v => INTL ? usd(v) : v;
+  const cents = n => Math.round(n * 100) / 100;
+  const fmt = n => INTL ? "$" + cents(n).toFixed(2) : n.toLocaleString("vi-VN") + "đ";
+  const k = n => INTL ? "$" + cents(n).toFixed(2) : Math.round(n / 1000) + "K";
+  // đổi nhãn giá viết sẵn trong config ("319K", "từ 97K", "97K–185K") sang USD
+  const lbl = s => INTL && s ? String(s).replace(/(\d+)K/g, (_, n) => k(usd(+n * 1000))).replace(/^từ /, "from ") : s;
+  // phí ship quốc tế theo tổng cân
+  function intlShip(items, country) {
+    if (!country) return null;
+    const kg = items.reduce((s, it) => s + (X.weight[it.productId] ?? X.weight.default) * it.qty, 0);
+    const row = X.shipTable.find(([w]) => kg <= w + 1e-9);
+    if (row) return row[1];
+    const [lw, lp] = X.shipTable[X.shipTable.length - 1];
+    return lp + Math.ceil((kg - lw) / 0.5 - 1e-9) * X.shipPerExtraHalfKg;
+  }
   const byId = id => C.products.find(p => p.id === id);
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const rand = (a, b) => a + Math.random() * (b - a);
@@ -38,7 +60,7 @@
     ["keychain custom", 199000, "#keychain"], ["móc khoá cookie", 97000, "#cookie", null, "san-moc-khoa"],
     ["pop socket cookie", 110000, "#cookie", null, "san-pop"], ["noel charm", 129000, "#noel"]];
   const mqHTML = dup => MQ.map(([n, p, href, bowl, pick]) =>
-    `<a href="${href}" class="${dup ? "dup" : ""}"${bowl ? ` data-bowl="${bowl}"` : ""}${pick ? ` data-pick="${pick}"` : ""}${dup ? ' aria-hidden="true" tabindex="-1"' : ""}>${esc(n)}<sup>[ ${k(p)} ]</sup></a>`).join("");
+    `<a href="${href}" class="${dup ? "dup" : ""}"${bowl ? ` data-bowl="${bowl}"` : ""}${pick ? ` data-pick="${pick}"` : ""}${dup ? ' aria-hidden="true" tabindex="-1"' : ""}>${esc(n)}<sup>[ ${k(P(p))} ]</sup></a>`).join("");
   $("#marquee").innerHTML = mqHTML(false) + mqHTML(true);
 
   /* ============ trang chủ: khung sổ tay + folder ============ */
@@ -60,7 +82,7 @@
         <span class="cp ${VAR[i]}" style="--i:${i};--dx:${FAN[i][0]}px;--dy:${FAN[i][1]}px;--rr:${FAN[i][2]}deg;--fx:${(i - 1) * 26}px;--fy:${-Math.abs(i - 1) * 6 - 6}px;--fr:${(i - 1) * 9}deg;z-index:${3 - i}">
           <img src="${src}" alt=""></span>`).join("")}
         <span class="vellum c-tag"><span class="v-title">${esc(g.title)}</span></span>${HEART}
-        <span class="c-info"><span class="i">${esc(g.info)}</span>${g.price ? `<span class="p">${esc(g.price)}</span>` : ""}</span>
+        <span class="c-info"><span class="i">${esc(g.info)}</span>${g.price ? `<span class="p">${esc(lbl(g.price))}</span>` : ""}</span>
       </span>`;
     el.onclick = () => openDesk(g, el);
     board.insertBefore(el, folder);
@@ -163,7 +185,7 @@
   function buildDesk(g) {
     deskSets.innerHTML = g.sets.map(s => `
       <div class="set">${HEART}
-        <span class="vellum set-tag"><span class="t">${esc(s.name)}</span>${s.price ? `<span class="mono">[ ${esc(s.price)} ]</span>` : ""}</span>
+        <span class="vellum set-tag"><span class="t">${esc(s.name)}</span>${s.price ? `<span class="mono">[ ${esc(lbl(s.price))} ]</span>` : ""}</span>
         <div class="set-photos">${s.imgs.map((src, i) => `
           <div class="slot" style="--r:${rand(-6, 6).toFixed(1)}deg">
             <div class="card">
@@ -175,7 +197,7 @@
               <div class="face back" aria-hidden="true">
                 <p class="script">${esc(s.caption)}</p>
                 <p class="b-name">${esc(s.name)}</p>
-                ${s.price ? `<p class="mono">[ ${esc(s.price)} ]</p>` : ""}
+                ${s.price ? `<p class="mono">[ ${esc(lbl(s.price))} ]</p>` : ""}
                 <button type="button" class="pill mono flip-back" aria-label="Lật lại mặt trước">[ lật lại ↺ ]</button>
               </div>
             </div>
@@ -325,7 +347,7 @@
       <span class="ov-img"><img src="${o.img}" alt="" loading="lazy"></span>
       <span class="ov-name">${esc(o.name)}</span>
       <span class="ov-note">${esc(o.note)}</span>
-      <span class="ov-row"><span class="ov-price">${esc(o.price)}</span><span class="ov-go mono">xem &amp; đặt →</span></span>
+      <span class="ov-row"><span class="ov-price">${esc(lbl(o.price))}</span><span class="ov-go mono">xem &amp; đặt →</span></span>
     </a>`).join("");
 
   const ovBody = $("#ovBody");
@@ -435,8 +457,8 @@
   // note thông tin cho từng món cookie / keychain (chỉ dùng thông tin shop đã có)
   function paintCookieNote(pid) {
     const row = pid && C.cookieRows.find(r => r.custom === pid || r.ready === pid);
-    const price = id => id ? k(byId(id).price) : "–";
-    let name = "cookie", rows, tag = "từ 97K";
+    const price = id => id ? k(P(byId(id).price)) : "–";
+    let name = "cookie", rows, tag = lbl("từ 97K");
     if (!row) rows = [["mẫu sẵn", "13 bé cún & mèo"], ["vẽ theo bé", "từ ảnh bạn gửi"], ["nền kem", "6 hoạ tiết · 14 màu"], ["đế bánh", "nâu hoặc kem"], ["hoàn thiện", "4–7 ngày"]];
     else {
       name = row.label.toLowerCase();
@@ -444,7 +466,7 @@
       if (row.sub === "có click") rows.push(["có", "click"]);
       if (row.cream) rows.push(["nền kem", "6 hoạ tiết · 14 màu"], ["đế bánh", "nâu hoặc kem"]);
       rows.push(["duyệt bản vẽ", "trước khi làm"], ["hoàn thiện", "4–7 ngày"]);
-      tag = k(byId(pid).price);
+      tag = k(P(byId(pid).price));
     }
     $("#ckName").textContent = name;
     $("#ckTags").innerHTML = rows.map(([a, b]) => `<li><span class="k">${esc(a)}</span><span class="v">${esc(b)}</span></li>`).join("");
@@ -534,8 +556,8 @@
   const bowlForm = $("#bowlForm");
 
   $("#bowlTabs").innerHTML = C.bowls.map((b, i) => `
-    <button type="button" class="btab" role="radio" aria-checked="false" data-id="${b.id}" style="--r:${[-1.5, 1, -.5][i]}deg" aria-label="Chọn bát ${esc(b.short)}, ${k(byId(b.id).price)}">
-      <img src="${b.hero}" alt=""><span><span class="t">${esc(b.short.toLowerCase())}</span><span class="mono">[ ${k(byId(b.id).price)} · ${esc(b.height)} ]</span></span>
+    <button type="button" class="btab" role="radio" aria-checked="false" data-id="${b.id}" style="--r:${[-1.5, 1, -.5][i]}deg" aria-label="Chọn bát ${esc(b.short)}, ${k(P(byId(b.id).price))}">
+      <img src="${b.hero}" alt=""><span><span class="t">${esc(b.short.toLowerCase())}</span><span class="mono">[ ${k(P(byId(b.id).price))} · ${esc(b.height)} ]</span></span>
     </button>`).join("");
   $$(".btab").forEach(b => b.onclick = () => selectBowl(b.dataset.id));
 
@@ -578,7 +600,7 @@
       ["kích thước", b.size], ["cao", b.height], ["hợp với", b.fit], ["nghiêng", "10°"],
       ["chống kiến", "ngăn nước"], ["đế", "đệm silicon"], ["khắc tên", "miễn phí"], ["hoàn thiện", p.lead]
     ].map(([k2, v]) => `<li><span class="k">${esc(k2)}</span><span class="v">${esc(v)}</span></li>`).join("");
-    $("#bowlPriceTag").textContent = p.price.toLocaleString("vi-VN") + " đ";
+    $("#bowlPriceTag").textContent = INTL ? fmt(P(p.price)) : p.price.toLocaleString("vi-VN") + " đ";
     popNote($(".bowl-stage:not(.ck-stage) .bowl-card"), $("#bowlPriceTag"));
     renderSwatches(b);
     paintMix(); updateBowlTotal();
@@ -605,9 +627,9 @@
     $$(".swlist").forEach(list => list.querySelectorAll(".sw-item").forEach(sw => sw.setAttribute("aria-checked", String(sw.dataset.c === bs[list.dataset.part]))));
   }
   function updateBowlTotal() {
-    const p = byId(bs.id), charm = $("#charm").checked ? C.CHARM_PRICE : 0;
+    const p = byId(bs.id), charm = $("#charm").checked ? P(C.CHARM_PRICE) : 0;
     $("#bowlQty").textContent = bs.qty;
-    $("#bowlTotal").textContent = fmt((p.price + charm) * bs.qty);
+    $("#bowlTotal").textContent = fmt((P(p.price) + charm) * bs.qty);
   }
   $("#petName").addEventListener("input", () => { $("#bowlError").textContent = ""; });
   $("#charm").onchange = updateBowlTotal;
@@ -628,9 +650,9 @@
   const rowOf = pid => C.cookieRows.find(r => r.custom === pid || r.ready === pid);
 
   $("#priceRows").innerHTML = C.cookieRows.map(r => {
-    const cell = (id, cls) => id ? `<button type="button" class="pbtn ${cls}" data-pid="${id}" aria-pressed="false" aria-label="${esc(byId(id).name)}, ${k(byId(id).price)}">${k(byId(id).price)}</button>` : `<span class="pna" aria-label="không có">–</span>`;
+    const cell = (id, cls) => id ? `<button type="button" class="pbtn ${cls}" data-pid="${id}" aria-pressed="false" aria-label="${esc(byId(id).name)}, ${k(P(byId(id).price))}">${k(P(byId(id).price))}</button>` : `<span class="pna" aria-label="không có">–</span>`;
     return `<tr><td>${esc(r.label)}${r.sub ? ` <i>${esc(r.sub)}</i>` : ""}</td><td class="pc">${cell(r.custom, "c")}</td><td class="pc">${cell(r.ready, "")}</td></tr>`;
-  }).join("") + `<tr><td>Noel Charm 2026<br><i>đặt trên trang thiết kế riêng</i></td><td class="pc"><a class="pbtn c" href="#noel" style="display:inline-flex;align-items:center;text-decoration:none">129K</a></td><td class="pc"><span class="pna">–</span></td></tr>`;
+  }).join("") + `<tr><td>Noel Charm 2026<br><i>đặt trên trang thiết kế riêng</i></td><td class="pc"><a class="pbtn c" href="#noel" style="display:inline-flex;align-items:center;text-decoration:none">${k(P(129000))}</a></td><td class="pc"><span class="pna">–</span></td></tr>`;
   // con trỏ hướng dẫn chỉ vào ô giá đầu tiên, cho tới khi khách chọn món
   const pWrap = $("#ptableWrap"), pGuide = $("#priceGuide");
   const placeGuide = () => {
@@ -742,7 +764,7 @@
       el.innerHTML = parts.join(" · ");
     }
     $("#cookieQty").textContent = cs.qty;
-    $("#cookieTotal").textContent = fmt(p ? p.price * cs.qty : 0);
+    $("#cookieTotal").textContent = fmt(p ? P(p.price) * cs.qty : 0);
   }
   const cookieForm = $("#cookieForm");
   cookieForm.querySelectorAll("[data-q]").forEach(b => b.onclick = () => { cs.qty = Math.max(1, Math.min(20, cs.qty + +b.dataset.q)); renderCookieSum(); });
@@ -792,10 +814,10 @@
   /* ============ KEYCHAIN CUSTOM (trang riêng) ============ */
   const keyP = byId("moc-khoa-resin"), keyForm = $("#keyForm"), keyFile = $("#keyFile");
   let keyQty = 1, keyPending = [];
-  $("#keyPrice").textContent = k(keyP.price);
-  $("#keyTags").innerHTML = [["chất liệu", "resin vẽ tay"], ["vẽ từ", "ảnh bé bạn gửi"], ["giá", k(keyP.price)], ["duyệt bản vẽ", "trước khi làm"], ["hoàn thiện", keyP.lead]]
+  $("#keyPrice").textContent = k(P(keyP.price));
+  $("#keyTags").innerHTML = [["chất liệu", "resin vẽ tay"], ["vẽ từ", "ảnh bé bạn gửi"], ["giá", k(P(keyP.price))], ["duyệt bản vẽ", "trước khi làm"], ["hoàn thiện", keyP.lead]]
     .map(([a, b]) => `<li><span class="k">${esc(a)}</span><span class="v">${esc(b)}</span></li>`).join("");
-  const keyTotal = () => { $("#keyQty").textContent = keyQty; $("#keyTotal").textContent = fmt(keyP.price * keyQty); };
+  const keyTotal = () => { $("#keyQty").textContent = keyQty; $("#keyTotal").textContent = fmt(P(keyP.price) * keyQty); };
   keyForm.querySelectorAll("[data-q]").forEach(b => b.onclick = () => { keyQty = Math.max(1, Math.min(20, keyQty + +b.dataset.q)); keyTotal(); });
   function drawKeyPreviews() {
     const box = $("#keyPreviews");
@@ -883,9 +905,10 @@
     const cb = $("#cartBtn"); cb.classList.add("bump"); setTimeout(() => cb.classList.remove("bump"), 400);
     toast("Đã thêm vào giỏ rồi nè");
   }
-  function linePrice(it) { const p = byId(it.productId); return (p.price + (it.options.charm ? C.CHARM_PRICE : 0)) * it.qty; }
-  function totals() {
-    const sub = cart.reduce((s, it) => s + (byId(it.productId) ? linePrice(it) : 0), 0);
+  function linePrice(it) { const p = byId(it.productId); return cents((P(p.price) + (it.options.charm ? P(C.CHARM_PRICE) : 0)) * it.qty); }
+  function totals(country) {
+    const sub = cents(cart.reduce((s, it) => s + (byId(it.productId) ? linePrice(it) : 0), 0));
+    if (INTL) { const ship = sub === 0 ? 0 : intlShip(cart, country); return { sub, ship, total: ship == null ? null : cents(sub + ship) }; }
     const ship = sub === 0 || sub >= C.FREESHIP_FROM ? 0 : C.SHIP_FEE;
     return { sub, ship, total: sub + ship };
   }
@@ -921,6 +944,15 @@
     }).join("");
     box.querySelectorAll(".rm").forEach(b => b.onclick = () => { cart = cart.filter(x => x.uid !== b.dataset.uid); saveCart(); });
     const t = totals(), left = C.FREESHIP_FROM - t.sub;
+    if (INTL) {
+      foot.innerHTML = `
+      <div class="line"><span>Subtotal</span><span>${fmt(t.sub)}</span></div>
+      <div class="line"><span>Shipping</span><span>calculated at checkout</span></div>
+      <p class="ship-note">Worldwide shipping · secure payment with PayPal or card</p>
+      <button class="btn btn-block" id="toCheckout">Checkout</button>`;
+      $("#toCheckout").onclick = openCheckout;
+      return;
+    }
     foot.innerHTML = `
       <div class="line"><span>Tạm tính</span><span>${fmt(t.sub)}</span></div>
       <div class="line"><span>Phí ship</span><span>${t.ship ? fmt(t.ship) : "Miễn phí"}</span></div>
@@ -939,31 +971,44 @@
      Server trả checkoutUrl (chế độ payOS) thì chuyển sang trang QR;
      không có checkoutUrl (chế độ nhắn tin) thì về trang kết quả báo đặt thành công. */
   const cdlg = $("#checkoutDialog"), cform = $("#checkoutForm");
+  function paintSummary() {
+    const t = totals(INTL ? cform.country.value : undefined);
+    const lines = cart.map(it => `<div class="line"><span>${esc(byId(it.productId).name)} × ${it.qty}</span><span>${k(linePrice(it))}</span></div>`).join("");
+    $("#checkoutSummary").innerHTML = INTL
+      ? lines + `<div class="line"><span>Shipping</span><span>${t.ship == null ? "choose country" : fmt(t.ship)}</span></div>
+         <div class="line total"><span>Total</span><span>${t.total == null ? "–" : fmt(t.total) + " USD"}</span></div>`
+      : lines + `<div class="line"><span>Phí ship</span><span>${t.ship ? fmt(t.ship) : "Miễn phí"}</span></div>
+         <div class="line total"><span>Tổng cộng</span><span>${fmt(t.total)}</span></div>`;
+  }
+  if (INTL) {
+    cform.country.innerHTML = `<option value="">Select country…</option>` + X.countries.map(([c, n]) => `<option value="${c}">${esc(n)}</option>`).join("");
+    cform.country.required = true;
+    cform.country.onchange = paintSummary;
+    cform.phone.pattern = "\\+?[0-9 \\(\\)\\-]{6,20}";
+  }
   function openCheckout() {
     closeCart();
-    const t = totals();
-    $("#checkoutSummary").innerHTML = cart.map(it => `<div class="line"><span>${esc(byId(it.productId).name)} × ${it.qty}</span><span>${k(linePrice(it))}</span></div>`).join("") +
-      `<div class="line"><span>Phí ship</span><span>${t.ship ? fmt(t.ship) : "Miễn phí"}</span></div>
-       <div class="line total"><span>Tổng cộng</span><span>${fmt(t.total)}</span></div>`;
+    paintSummary();
     $("#checkoutError").textContent = "";
     try { const saved = JSON.parse(localStorage.getItem("ip_customer") || "{}"); for (const key in saved) if (cform[key] && !cform[key].value) cform[key].value = saved[key]; } catch (e) {}
+    paintSummary();
     cdlg.showModal();
   }
   cform.onsubmit = async e => {
     e.preventDefault();
     const err = $("#checkoutError"), btn = $("#payBtn");
     err.textContent = "";
-    if (!cform.checkValidity()) { err.textContent = "Bạn điền đủ các mục có dấu * và kiểm tra lại số điện thoại giúp mình nhen."; return; }
+    if (!cform.checkValidity()) { err.textContent = INTL ? "Please fill in all fields marked * and check your phone number." : "Bạn điền đủ các mục có dấu * và kiểm tra lại số điện thoại giúp mình nhen."; return; }
     if (!C.API_URL || C.API_URL.startsWith("DAN_")) { err.textContent = "Web chưa được nối với hệ thống đơn hàng (thiếu API_URL trong config.js)."; return; }
-    const customer = Object.fromEntries(["name", "phone", "social", "email", "address", "note"].map(f => [f, cform[f].value.trim()]));
-    try { localStorage.setItem("ip_customer", JSON.stringify({ name: customer.name, phone: customer.phone, social: customer.social, email: customer.email, address: customer.address })); } catch (e) {}
+    const customer = Object.fromEntries(["name", "phone", "social", "email", "address", "note", "country"].map(f => [f, cform[f].value.trim()]));
+    try { localStorage.setItem("ip_customer", JSON.stringify({ name: customer.name, phone: customer.phone, social: customer.social, email: customer.email, address: customer.address, country: customer.country })); } catch (e) {}
     const base = location.href.replace(/[#?].*$/, "").replace(/index\.html$/, "");
-    btn.disabled = true; btn.textContent = "Đang gửi đơn…";
+    btn.disabled = true; btn.textContent = INTL ? "Connecting to PayPal…" : "Đang gửi đơn…";
     try {
       const res = await fetch(C.API_URL, {
         method: "POST",
         body: JSON.stringify({
-          action: "createOrder", hp: cform.website.value, customer,
+          action: "createOrder", market: MARKET, hp: cform.website.value, customer,
           items: cart.map(it => ({ productId: it.productId, qty: it.qty, options: it.options, images: it.images || [] })),
           returnUrl: base + "ket-qua.html", cancelUrl: base + "ket-qua.html"
         })
@@ -971,10 +1016,15 @@
       const data = await res.json();
       if (!data.ok) throw new Error(data.error || "Lỗi không xác định");
       try { localStorage.setItem("ip_last_order", String(data.orderCode)); } catch (e) {}
-      location.href = data.checkoutUrl || (base + "ket-qua.html?orderCode=" + encodeURIComponent(data.orderCode) + "&chat=1");
+      // chỉ chuyển khách tới trang thanh toán của PayPal / payOS, không đi link lạ
+      const pay = (() => { try { const u = new URL(data.checkoutUrl); return u.protocol === "https:" && /(^|\.)(paypal\.com|payos\.vn)$/.test(u.hostname) ? u.href : ""; } catch (e) { return ""; } })();
+      if (data.checkoutUrl && !pay) throw new Error(INTL ? "Unexpected payment link" : "Link thanh toán không hợp lệ");
+      location.href = pay || (base + "ket-qua.html?orderCode=" + encodeURIComponent(data.orderCode) + "&chat=1");
     } catch (ex) {
-      err.innerHTML = `Chưa gửi được đơn: ${esc(ex.message)}.<br>Bạn thử lại, hoặc nhắn mình qua <a href="${C.contact.zalo}" target="_blank" rel="noopener">Zalo</a> / <a href="${C.contact.instagram}" target="_blank" rel="noopener">IG</a> nhen.`;
-      btn.disabled = false; btn.textContent = "Đặt hàng";
+      err.innerHTML = INTL
+        ? `Could not place the order: ${esc(ex.message)}.<br>Please try again, or message us on <a href="${C.contact.instagram}" target="_blank" rel="noopener">Instagram</a>.`
+        : `Chưa gửi được đơn: ${esc(ex.message)}.<br>Bạn thử lại, hoặc nhắn mình qua <a href="${C.contact.zalo}" target="_blank" rel="noopener">Zalo</a> / <a href="${C.contact.instagram}" target="_blank" rel="noopener">IG</a> nhen.`;
+      btn.disabled = false; btn.textContent = INTL ? "Pay with PayPal" : "Đặt hàng";
     }
   };
 
@@ -1002,6 +1052,20 @@
       if (!raf) raf = requestAnimationFrame(loop);
     }, { passive: true });
     document.addEventListener("pointerleave", () => hint.classList.remove("show"));
+  }
+
+  /* ---- nút đổi thị trường + chữ cố định đổi theo thị trường (data-intl / data-intl-html / data-intl-ph) ---- */
+  const mBtn = $("#marketBtn");
+  if (mBtn) {
+    mBtn.textContent = INTL ? "USD · EN" : "VND · VN";
+    mBtn.setAttribute("aria-label", INTL ? "Switch to Vietnam shop (VND)" : "Chuyển sang bán quốc tế (USD)");
+    mBtn.onclick = () => { try { localStorage.setItem("ip_market", INTL ? "vn" : "intl"); } catch (e) {} location.reload(); };
+  }
+  if (INTL) {
+    root.lang = "en"; root.classList.add("intl");
+    $$("[data-intl]").forEach(el => el.textContent = el.dataset.intl);
+    $$("[data-intl-html]").forEach(el => el.innerHTML = el.dataset.intlHtml);
+    $$("[data-intl-ph]").forEach(el => el.placeholder = el.dataset.intlPh);
   }
 
   renderCart();

@@ -2,6 +2,8 @@
 <html lang="vi">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>intoPaws Studio — Custom for Pets &amp; You</title>
 <meta name="description" content="intoPaws Studio, pet design studio ở TP.HCM. Bát ăn chống kiến khắc tên bé, keychain thủ công và cookie vẽ theo bé. Đặt hàng online, shop nhắn tin xác nhận đơn.">
@@ -13,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Meow+Script&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=101">
+<link rel="stylesheet" href="styles.css?v=103">
 </head>
 <body>
 <a class="skip" href="#main">Bỏ qua, vào nội dung chính</a>
@@ -49,6 +51,7 @@
     <a href="#noel" data-nav="noel">noel</a>
     <a href="#dat-hang" data-nav="dat-hang">cách đặt hàng</a>
   </nav>
+  <button type="button" class="market-btn mono" id="marketBtn">VND · VN</button>
   <button class="cart-btn" id="cartBtn" aria-label="Mở giỏ hàng"><svg class="cart-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1.2 11.2a1 1 0 0 1-1 .8H7.2a1 1 0 0 1-1-.8L5 8z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M9 10V6.5a3 3 0 0 1 6 0V10" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><span class="mono cart-txt">giỏ</span><b id="cartCount">0</b></button>
 </header>
 
@@ -114,7 +117,7 @@
       <header class="p-head"><div><span class="mono label">[ TẤT CẢ SẢN PHẨM · 7 MÓN ]</span><h2 class="title big" id="allTitle">mình có gì nè</h2></div><p class="kicker script"><span class="ln">bấm vào một món</span> <span class="ln">để xem &amp; đặt</span></p></header>
       <div class="ov-body" id="ovBody">
         <div class="ov-grid" id="overview"></div>
-        <p class="ov-foot mono">[ ship 14K toàn quốc · freeship đơn từ 399K · chuyển khoản khi shop nhắn xác nhận ]</p>
+        <p class="ov-foot mono" data-intl="[ worldwide shipping · prices in USD · pay with PayPal or card ]">[ ship 14K toàn quốc · freeship đơn từ 399K · chuyển khoản khi shop nhắn xác nhận ]</p>
       </div>
     </div>
   </section>
@@ -177,7 +180,7 @@
           <div class="order-row">
             <label class="field"><span class="mono">[ TÊN BÉ ĐỂ KHẮC ]*</span><input name="petName" id="petName" required maxlength="20" placeholder="VD: Tỏi" autocomplete="off"></label>
             <label class="field"><span class="mono">[ YÊU CẦU THÊM ]</span><input name="note" maxlength="200" placeholder="Kiểu chữ, mẫu charm…"></label>
-            <label class="check"><input type="checkbox" name="charm" id="charm"><span>Thêm charm khắc bên ngoài bát <b class="hl">+49K</b></span></label>
+            <label class="check"><input type="checkbox" name="charm" id="charm"><span data-intl-html="Add an engraved charm on the outside &lt;b class=&quot;hl&quot;&gt;+$2.99&lt;/b&gt;">Thêm charm khắc bên ngoài bát <b class="hl">+49K</b></span></label>
             <div class="buy">
               <div class="qty" aria-label="Số lượng"><button type="button" data-q="-1" aria-label="Bớt một">−</button><b id="bowlQty" aria-live="polite">1</b><button type="button" data-q="1" aria-label="Thêm một">+</button></div>
               <p class="total" id="bowlTotal">319.000đ</p>
@@ -385,7 +388,7 @@
           <span class="mono label red">[ 04 — NOEL 2026 ]</span>
           <h2 class="noel-hand"><span class="r">Noel này</span><br><span class="hlw">bạn tự tay thiết kế</span><br><span class="hlw">bảng tên mới</span> <span class="s">cho bé chưa?</span></h2>
           <p>Chọn dáng, bé, màu lông, tên và charm nhỏ trên trang thiết kế riêng của mình nhé.</p>
-          <p class="noel-price"><span class="hl red">129K</span> <span class="mono">[ MỘT CHARM ]</span></p>
+          <p class="noel-price"><span class="hl red" data-intl="$5.99">129K</span> <span class="mono">[ MỘT CHARM ]</span></p>
           <a class="btn btn-red" id="noelLink" href="#" target="_blank" rel="noopener" aria-label="Mở trang thiết kế charm Noel (mở tab mới)">Thiết kế charm Noel ↗</a>
           <p class="mono step gal-h">[ ảnh tham khảo ]</p>
           <div class="gallery" id="noelGallery"></div>
@@ -402,7 +405,7 @@
         <li class="watercolor step"><span class="mono">[ 03 ]</span><h3>mình làm &amp; giao</h3><p>Bát 2–5 ngày, cookie và keychain 4–7 ngày. Đơn vẽ theo bé thì bạn duyệt bản vẽ qua IG/Zalo trước nhé.</p></li>
       </ol>
       <div class="order-info">
-        <div class="oi-box"><p class="oi-h mono">phí ship</p><p class="oi-line"><b>14K</b> ship toàn quốc</p><p class="oi-line"><b>freeship</b> đơn từ 399K</p></div>
+        <div class="oi-box"><p class="oi-h mono" data-intl="shipping">phí ship</p><p class="oi-line" data-intl-html="&lt;b&gt;worldwide&lt;/b&gt; shipping, calculated at checkout"><b>14K</b> ship toàn quốc</p><p class="oi-line" data-intl-html="&lt;b&gt;PayPal&lt;/b&gt; or card, prices in USD"><b>freeship</b> đơn từ 399K</p></div>
         <div class="oi-box"><p class="oi-h mono">nhắn shop</p><p class="contact" id="contactLinks"></p></div>
       </div>
     </div>
@@ -432,8 +435,8 @@
       <p class="f-h mono">hỗ trợ</p>
       <a href="#dat-hang">cách đặt hàng</a>
       <button type="button" class="f-link" id="footCart">giỏ hàng</button>
-      <span>ship 14K toàn quốc</span>
-      <span>freeship đơn từ 399K</span>
+      <span data-intl="worldwide shipping">ship 14K toàn quốc</span>
+      <span data-intl="pay with PayPal or card">freeship đơn từ 399K</span>
     </nav>
     <div class="f-col" id="footContact">
       <p class="f-h mono">liên hệ</p>
@@ -455,19 +458,20 @@
 
 <dialog id="checkoutDialog" class="sheet-dlg" aria-labelledby="coTitle">
   <form method="dialog" class="sheet-close"><button aria-label="Đóng">×</button></form>
-  <h2 class="title" id="coTitle">thông tin nhận hàng</h2>
+  <h2 class="title" id="coTitle" data-intl="shipping details">thông tin nhận hàng</h2>
   <form id="checkoutForm" class="form" novalidate>
-    <label>Họ tên người nhận*<input name="name" required autocomplete="name"></label>
-    <label>Số điện thoại*<input name="phone" required inputmode="tel" autocomplete="tel" pattern="0[0-9]{9,10}"></label>
-    <label>Instagram / Zalo để mình gửi bản vẽ &amp; xác nhận*<input name="social" required placeholder="@ten_ig hoặc số Zalo"></label>
-    <label>Email (nhận xác nhận đơn)<input name="email" type="email" autocomplete="email"></label>
-    <label>Địa chỉ nhận hàng*<textarea name="address" rows="2" required autocomplete="street-address" placeholder="Số nhà, đường, phường/xã, quận/huyện, tỉnh/thành"></textarea></label>
-    <label>Ghi chú cho shop<textarea name="note" rows="2"></textarea></label>
+    <label><span data-intl="Full name*">Họ tên người nhận*</span><input name="name" required autocomplete="name"></label>
+    <label class="intl-only"><span>Country*</span><select name="country" autocomplete="country"><option value="VN">Vietnam</option></select></label>
+    <label><span data-intl="Phone number* (with country code)">Số điện thoại*</span><input name="phone" required inputmode="tel" autocomplete="tel" pattern="0[0-9]{9,10}"></label>
+    <label><span data-intl="Instagram / WhatsApp to send your sketch*">Instagram / Zalo để mình gửi bản vẽ &amp; xác nhận*</span><input name="social" required placeholder="@ten_ig hoặc số Zalo" data-intl-ph="@your_instagram or WhatsApp number"></label>
+    <label><span data-intl="Email (order confirmation)">Email (nhận xác nhận đơn)</span><input name="email" type="email" autocomplete="email"></label>
+    <label><span data-intl="Shipping address*">Địa chỉ nhận hàng*</span><textarea name="address" rows="2" required autocomplete="street-address" placeholder="Số nhà, đường, phường/xã, quận/huyện, tỉnh/thành" data-intl-ph="Street, city, state / province, postal code"></textarea></label>
+    <label><span data-intl="Note for the shop">Ghi chú cho shop</span><textarea name="note" rows="2"></textarea></label>
     <input name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
     <div class="summary" id="checkoutSummary"></div>
     <p class="form-error" id="checkoutError" role="alert"></p>
-    <button class="btn btn-block" id="payBtn" type="submit">Đặt hàng</button>
-    <p class="small center">Đặt xong, shop sẽ nhắn bạn qua IG/Zalo để xác nhận đơn và gửi thông tin chuyển khoản nhen.</p>
+    <button class="btn btn-block" id="payBtn" type="submit" data-intl="Pay with PayPal">Đặt hàng</button>
+    <p class="small center" data-intl="You'll pay securely on PayPal (PayPal account or card). We'll message you to confirm the order and send your pet sketch for approval.">Đặt xong, shop sẽ nhắn bạn qua IG/Zalo để xác nhận đơn và gửi thông tin chuyển khoản nhen.</p>
   </form>
 </dialog>
 
@@ -482,7 +486,8 @@
 <!-- con trỏ chuột kèm chữ hướng dẫn (chỉ hiện trên máy tính có chuột) -->
 <div class="cursor-hint" id="cursorHint" aria-hidden="true"><span class="ring"></span><span class="txt mono"></span></div>
 
-<script src="config.js?v=101"></script>
-<script src="app.js?v=101"></script>
+<script src="config.js?v=103"></script>
+<script src="app.js?v=103"></script>
+<script src="i18n-en.js?v=103"></script>
 </body>
 </html>

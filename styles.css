@@ -1570,3 +1570,11 @@ mark.marker, .marker { background: linear-gradient(100deg, transparent 2%, rgba(
   .board.closed .folder-front .f-tag .v-title { font-size: 1.45rem; margin-bottom: 4px; }
 }
 .desk-bar { box-shadow: 0 -14px 0 var(--paper, #fbfbfa), 0 6px 10px -8px rgba(64, 42, 33, .25); }
+
+/* ---- bán quốc tế: nút đổi VND/USD + ô chọn nước chỉ hiện ở chế độ USD ---- */
+.market-btn { margin-left: auto; min-height: 36px; padding: 0 12px; border: 1px solid var(--line); border-radius: 18px; background: var(--paper); color: var(--brown); font-size: 12px; letter-spacing: .04em; cursor: pointer; }
+.market-btn:hover { border-color: var(--slate); }
+.market-btn + .cart-btn { margin-left: 8px; }
+.intl-only { display: none; }
+html.intl .intl-only { display: block; }
+.form select { width: 100%; min-height: 44px; font: inherit; padding: .5em .7em; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: inherit; }
