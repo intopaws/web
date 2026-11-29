@@ -7,7 +7,11 @@
   const MARKET = (() => {
     try { const m = localStorage.getItem("ip_market"); if (m === "vn" || m === "intl") return m; } catch (e) {}
     const tz = (Intl.DateTimeFormat().resolvedOptions().timeZone || "");
-    return /^vi\b/i.test(navigator.language || "") || /Ho_Chi_Minh|Saigon/.test(tz) ? "vn" : "intl";
+    // Máy ở VN hay báo múi giờ Asia/Bangkok (Windows), nên mọi máy múi giờ UTC+7 hoặc ngôn ngữ tiếng Việt đều mặc định VND.
+    // Khách nước ngoài khác tự vào USD; ai cũng đổi được bằng nút VND/USD trên menu.
+    const vnLang = (navigator.languages || [navigator.language || ""]).some(l => /^vi\b/i.test(l));
+    const utc7 = /Ho_Chi_Minh|Saigon|Bangkok|Phnom_Penh|Vientiane/.test(tz) || new Date().getTimezoneOffset() === -420;
+    return vnLang || utc7 ? "vn" : "intl";
   })();
   const INTL = MARKET === "intl", X = C.INTL;
   // giá 1 món theo thị trường (giá gốc trong config là VND)
