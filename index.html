@@ -9,13 +9,15 @@
 <meta name="description" content="intoPaws Studio, pet design studio ở TP.HCM. Bát ăn chống kiến khắc tên bé, keychain thủ công và cookie vẽ theo bé. Đặt hàng online, shop nhắn tin xác nhận đơn.">
 <meta property="og:title" content="intoPaws Studio — Custom for Pets & You">
 <meta property="og:description" content="Bát khắc tên bé · Keychain thủ công · Cookie vẽ theo bé · Đặt hàng online.">
-<meta property="og:image" content="images/home/bat-a.jpg">
+<meta property="og:image" content="https://intopaws.store/images/home/bat-a.jpg">
+<meta property="og:url" content="https://intopaws.store/">
+<meta property="og:type" content="website">
 <meta name="theme-color" content="#F5F5F4">
 <link rel="icon" href="images/logo-main.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Meow+Script&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=106">
+<link rel="stylesheet" href="styles.css?v=138">
 </head>
 <body>
 <a class="skip" href="#main">Bỏ qua, vào nội dung chính</a>
@@ -65,7 +67,7 @@
   <section class="wrap" aria-labelledby="heroTitle">
     <h1 class="sr-only" id="heroTitle">intoPaws Studio: Custom for Pets &amp; You</h1>
     <div class="frame-page hero-frame">
-      <span class="note-paper corner mono">[ SỔ TAY · 2026 ]</span>
+      <p class="hero-promise mono"><span class="vn-only"><span class="nw">bát &amp; phụ kiện custom theo bé</span> · <span class="nw">thiết kế tại TP.HCM</span> · <span class="nw">ship toàn quốc 14K</span> · <span class="nw">freeship từ 399K</span></span><span class="intl-only"><span class="nw">custom pet bowls &amp; accessories</span> · <span class="nw">designed in Saigon</span> · <span class="nw">worldwide shipping</span></span></p>
       <div class="board closed" id="board">
         <div class="deco" aria-hidden="true">
           <span class="sheet s-a"></span><span class="sheet s-b"></span><span class="sheet s-c"></span><span class="sheet s-d"></span>
@@ -87,10 +89,15 @@
         </span>
       </div>
       <div class="board-ctrl">
-        <button class="btn" id="btnFolder" aria-label="Mở folder">mở folder ↓</button>
-        <button class="btn btn-line" id="btnMess" aria-label="Xáo tung mọi thứ trên bàn">xáo tung ✦</button>
-        <a class="btn btn-line" href="#tat-ca">xem tất cả sản phẩm →</a>
-        <p class="hint mono" id="boardHint">chạm vào folder để mở</p>
+        <!-- 2 nút cũ giữ lại (ẩn) vì app.js còn gắn sự kiện; khách chạm thẳng vào folder để mở -->
+        <button class="btn" id="btnFolder" aria-label="Mở folder" hidden>mở folder ↓</button>
+        <button class="btn btn-line" id="btnMess" aria-label="Xáo tung mọi thứ trên bàn" hidden>xáo tung ✦</button>
+        <a class="btn btn-main-cta" href="#tat-ca">xem tất cả sản phẩm →</a>
+        <p class="hint mono" id="boardHint" hidden>chạm vào folder để mở</p>
+      </div>
+      <div class="hot">
+        <h2 class="hot-h"><span class="hot-t">bán chạy</span> <span class="hot-s mono">bấm để chọn &amp; đặt</span></h2>
+        <div class="hot-grid" id="hotGrid" data-hot="0,1,3"></div>
       </div>
     </div>
   </section>
@@ -106,7 +113,7 @@
           <button class="dbtn dbtn-main" id="deskClose" aria-label="Đóng, gom ảnh lại"><span aria-hidden="true">×</span> đóng lại</button>
         </div>
       </div>
-      <p class="desk-hint small">Chạm vào một tấm ảnh để lật mặt sau, chạm lần nữa để lật lại nhé.</p>
+      <p class="desk-hint small">Chạm vào một tấm ảnh để xem giá và chọn món.</p>
       <div class="desk-sets" id="deskSets"></div>
     </div>
   </div>
@@ -136,6 +143,15 @@
           <div class="box bowl-pick">
           <p class="box-h mono">[ 1 ] chọn bát</p>
           <div class="bowl-tabs" role="radiogroup" aria-label="Chọn dáng bát" id="bowlTabs"></div>
+          <details class="qa">
+            <summary><span class="qa-q">?</span> bé nhà mình hợp bát cao bao nhiêu</summary>
+            <ul class="qa-a">
+              <li><b>Ngôi Sao · cao 11cm</b> dáng thấp, hợp bé chân ngắn: corgi, mèo munchkin, mèo con.</li>
+              <li><b>Bông · cao 12cm</b> vừa vặn với đa số mèo và chó nhỏ.</li>
+              <li><b>Jelly · cao 16cm</b> hợp bé lớn, chó chân dài, đỡ phải cúi.</li>
+              <li>Mẹo: bát nên cao ngang khoảng khuỷu chân trước của bé khi đứng. Chưa chắc thì nhắn shop kèm ảnh bé, mình tư vấn.</li>
+            </ul>
+          </details>
           <div class="bowl-stage">
             <span class="sheet st1" aria-hidden="true"></span><span class="sheet st2" aria-hidden="true"></span>
             <figure class="bowl-hero carousel" id="bowlCar">
@@ -154,6 +170,14 @@
             <div class="price-tape" id="bowlPriceTag">319.000 đ</div>
           </div>
           <div class="spread" id="bowlSpread" hidden></div>
+          </div>
+          <div class="box vids-box">
+            <p class="box-h mono">[ video ] bát dùng thật ở nhà</p>
+            <div class="vids">
+              <figure class="vid-card"><video class="vid" data-name="chong-kien" data-title="Test chống kiến" controls playsinline preload="none" poster="videos/chong-kien-poster.webp"><source src="videos/chong-kien.mp4" type="video/mp4"></video><figcaption class="mono">test chống kiến</figcaption></figure>
+              <figure class="vid-card"><video class="vid" data-name="de-ve-sinh" data-title="Dễ vệ sinh không" controls playsinline preload="none" poster="videos/de-ve-sinh-poster.webp?v=2"><source src="videos/de-ve-sinh.mp4?v=2" type="video/mp4"></video><figcaption class="mono">rửa có dễ không?</figcaption></figure>
+              <figure class="vid-card"><video class="vid" data-name="goc-bu" data-title="Decor góc ăn của Bu" controls playsinline preload="none" poster="videos/goc-bu-poster.webp"><source src="videos/goc-bu.mp4" type="video/mp4"></video><figcaption class="mono">góc ăn của Bu</figcaption></figure>
+            </div>
           </div>
         </div>
 
@@ -176,7 +200,14 @@
           <div class="box">
           <p class="box-h mono">[ 3 ] đặt hàng</p>
           <div class="inner-pick" role="radiogroup" aria-label="Chọn lòng inox" id="innerPick"></div>
-          <p class="inner-note small" id="innerNote"></p>
+          <p class="inner-note small" id="innerNote" hidden></p>
+          <details class="qa">
+            <summary><span class="qa-q">?</span> bát sâu hay dĩa nông</summary>
+            <ul class="qa-a">
+              <li><b>Bát sâu</b> loại tiêu chuẩn, đựng được nhiều hạt hoặc nước, ít văng.</li>
+              <li><b>Dĩa nông</b> hợp bé mặt tịt (mèo Anh lông ngắn, Ba Tư, pug), bé không bị chạm râu, dễ ăn pate.</li>
+            </ul>
+          </details>
           <div class="order-row">
             <label class="field"><span class="mono">[ TÊN BÉ ĐỂ KHẮC ]*</span><input name="petName" id="petName" required maxlength="20" placeholder="VD: Tỏi" autocomplete="off"></label>
             <label class="field"><span class="mono">[ YÊU CẦU THÊM ]</span><input name="note" maxlength="200" placeholder="Kiểu chữ, mẫu charm…"></label>
@@ -187,12 +218,13 @@
               <button class="btn" type="submit" aria-label="Thêm bát vào giỏ">Thêm vào giỏ</button>
             </div>
             <p class="form-error" id="bowlError" role="alert"></p>
+            <div class="proof">
+              <p class="proof-h mono">[ ẢNH THẬT KHÁCH GỬI ]</p>
+              <div class="proof-row" data-fb="1,13,5,17,9,22,12,19,2,25,7,16,14,18,20,21,23,24,26,15" data-name="Khách dùng bát"></div>
+              <ul class="promise mono"><li>khắc tên bé miễn phí</li><li>hoàn thiện 2–5 ngày</li><li class="vn-only">ship 14K toàn quốc · freeship đơn từ 399K</li><li class="intl-only">worldwide shipping · pay with PayPal or card</li><li class="vn-only">shop nhắn xác nhận đơn trước khi bạn chuyển khoản</li></ul>
+            </div>
           </div>
           </div>
-          <details class="faq">
-            <summary>Chọn bát cao bao nhiêu cho bé?</summary>
-            <p>Cho bé đứng thẳng, đo từ sàn lên khuỷu chân trước. Miệng bát ngang mức đó là vừa. Ngôi Sao 11cm · Bông 12cm · Jelly 16cm. Chưa chắc thì bạn nhắn mình số đo kèm ảnh bé đứng nghiêng nhen.</p>
-          </details>
         </form>
       </div>
     </div>
@@ -258,6 +290,11 @@
               <button class="btn" type="submit" aria-label="Thêm keychain vào giỏ">Thêm vào giỏ</button>
             </div>
             <p class="form-error" id="keyError" role="alert"></p>
+            <div class="proof">
+              <p class="proof-h mono">[ ẢNH THẬT KHÁCH GỬI ]</p>
+              <div class="proof-row" data-fb="27,29,8,28" data-name="Khách nhận keychain"></div>
+              <ul class="promise mono"><li>duyệt bản phác trước khi làm</li><li>hoàn thiện 4–7 ngày</li><li class="vn-only">ship 14K toàn quốc · freeship đơn từ 399K</li><li class="intl-only">worldwide shipping · pay with PayPal or card</li><li class="vn-only">shop nhắn xác nhận đơn trước khi bạn chuyển khoản</li></ul>
+            </div>
           </div>
         </form>
       </div>
@@ -367,6 +404,11 @@
               <button class="btn" type="submit" aria-label="Thêm cookie vào giỏ">Thêm vào giỏ</button>
             </div>
             <p class="form-error" id="cookieError" role="alert"></p>
+            <div class="proof">
+              <p class="proof-h mono">[ ẢNH THẬT KHÁCH GỬI ]</p>
+              <div class="proof-row" data-fb="30,31,4,28" data-name="Khách nhận móc khoá cookie"></div>
+              <ul class="promise mono"><li>vẽ theo bé: duyệt bản phác trước khi làm</li><li>hoàn thiện 4–7 ngày</li><li class="vn-only">ship 14K toàn quốc · freeship đơn từ 399K</li><li class="intl-only">worldwide shipping · pay with PayPal or card</li><li class="vn-only">shop nhắn xác nhận đơn trước khi bạn chuyển khoản</li></ul>
+            </div>
           </div>
         </form>
       </div>
@@ -444,7 +486,7 @@
     </div>
   </div>
   <div class="f-bottom mono">
-    <span>© 2026 intoPaws Studio · TP.HCM · v2026.12.09.2</span>
+    <span>© 2026 intoPaws Studio · TP.HCM · v2026.12.09.5</span>
     <button class="f-link mono" id="motionBtn" aria-pressed="false" aria-label="Bật hoặc tắt chuyển động trên trang">[ tắt chuyển động ]</button>
   </div>
 </footer>
@@ -486,10 +528,11 @@
 <!-- con trỏ chuột kèm chữ hướng dẫn (chỉ hiện trên máy tính có chuột) -->
 <div class="cursor-hint" id="cursorHint" aria-hidden="true"><span class="ring"></span><span class="txt mono"></span></div>
 
-<script src="config.js?v=106"></script>
-<script src="analytics.js?v=106"></script>
+<script src="config.js?v=138"></script>
+<script src="analytics.js?v=138"></script>
 <script data-goatcounter="https://intopaws.goatcounter.com/count" data-goatcounter-settings='{"no_onload": true}' async src="https://gc.zgo.at/count.js"></script>
-<script src="app.js?v=106"></script>
-<script src="i18n-en.js?v=106"></script>
+<script src="app.js?v=138"></script>
+<script src="extras.js?v=138"></script>
+<script src="i18n-en.js?v=138"></script>
 </body>
 </html>

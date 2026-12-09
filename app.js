@@ -94,8 +94,8 @@
   });
   // đồ lặt vặt trên bàn: chỉ ảnh rời và vài ngôi sao đơn giản tô đặc
   const LOOSE = [
-    ["snap", "images/home/noel-7580.jpg"], ["snap", "images/feedback/fb-3.jpg"], ["snap", "images/gallery/key-9.jpg"],
-    ["snap", "images/home/bat-f.jpg"], ["snap", "images/home/ck-c.jpg"], ["snap", "images/feedback/fb-6.jpg"],
+    ["snap", "images/home/noel-7580.webp"], ["snap", "images/feedback/fb-3.webp"], ["snap", "images/gallery/key-9.webp"],
+    ["snap", "images/home/bat-f.webp"], ["snap", "images/home/ck-c.webp"], ["snap", "images/feedback/fb-6.webp"],
     ["star-s", "#C9A882"], ["star-s", "#B3C4CE"], ["star-s", "#A6886B"], ["star-s", "#738E9D"]
   ];
   const loose = LOOSE.map(([cls, val]) => {
@@ -186,6 +186,11 @@
     if (s.link === "ig") return `<a class="pill mono" href="${C.contact.instagram}" target="_blank" rel="noopener">[ xem thêm trên IG ↗ ]</a>`;
     return `<a class="pill mono" href="${s.link}"${s.bowl ? ` data-bowl="${s.bowl}"` : ""}${s.pick ? ` data-pick="${s.pick}"` : ""}>[ chọn món này → ]</a>`;
   }
+  // nút ở mặt sau tấm ảnh: đi thẳng tới món đó (thay cho nút "lật lại")
+  function backLinkHTML(s) {
+    if (s.link === "ig") return `<a class="pill mono flip-back" href="${C.contact.instagram}" target="_blank" rel="noopener">xem thêm trên IG ↗</a>`;
+    return `<a class="pill mono flip-back" href="${s.link}"${s.bowl ? ` data-bowl="${s.bowl}"` : ""}${s.pick ? ` data-pick="${s.pick}"` : ""}>chọn món này →</a>`;
+  }
   function buildDesk(g) {
     deskSets.innerHTML = g.sets.map(s => `
       <div class="set">${HEART}
@@ -199,10 +204,10 @@
                 <button type="button" class="flip-hit" aria-label="Lật ảnh ${esc(s.name)} ${i + 1} xem mặt sau"></button>
               </div>
               <div class="face back" aria-hidden="true">
-                <p class="script">${esc(s.caption)}</p>
                 <p class="b-name">${esc(s.name)}</p>
-                ${s.price ? `<p class="mono">[ ${esc(lbl(s.price))} ]</p>` : ""}
-                <button type="button" class="pill mono flip-back" aria-label="Lật lại mặt trước">[ lật lại ↺ ]</button>
+                <p class="b-desc">${esc(s.caption)}</p>
+                ${s.price ? `<p class="b-price mono">${esc(lbl(s.price))}</p>` : ""}
+                ${backLinkHTML(s)}
               </div>
             </div>
           </div>`).join("")}
@@ -348,11 +353,32 @@
   /* ============ tất cả sản phẩm ============ */
   $("#overview").innerHTML = C.overview.map((o, i) => `
     <a class="ov-card cat-${{ "#bat": "bat", "#keychain": "key", "#cookie": "ck", "#noel": "noel" }[o.href] || "bat"}" href="${o.href}"${o.bowl ? ` data-bowl="${o.bowl}"` : ""}${o.pick ? ` data-pick="${o.pick}"` : ""} style="--r:${[-1.5, 1, -.8, 1.4, -1, .8, -1.2][i % 7]}deg">
-      <span class="ov-img"><img src="${o.img}" alt="" loading="lazy"></span>
+      <span class="ov-img"><img src="${o.img}" alt="" loading="lazy">${o.hot ? `<span class="hot-sticker">best<br>seller</span>` : ""}</span>
       <span class="ov-name">${esc(o.name)}</span>
       <span class="ov-note">${esc(o.note)}</span>
       <span class="ov-row"><span class="ov-price">${esc(lbl(o.price))}</span><span class="ov-go mono">xem &amp; đặt →</span></span>
     </a>`).join("");
+
+  // trang chủ: dải "bán chạy" dùng lại thẻ của trang tất cả sản phẩm (data-hot = thứ tự thẻ)
+  const hotGrid = $("#hotGrid");
+  if (hotGrid) hotGrid.innerHTML = hotGrid.dataset.hot.split(",").map(i => ($("#overview").children[+i] || {}).outerHTML || "").join("");
+  // thẻ bán chạy ở trang chủ: ảnh bìa là video chạy lặp liên tục (trang tất cả sản phẩm giữ ảnh)
+  const play = v => { const p = v.play(); if (p && p.catch) p.catch(() => {}); };
+  const vio = "IntersectionObserver" in window ? new IntersectionObserver(es => es.forEach(e => e.isIntersecting ? play(e.target) : e.target.pause())) : null;
+  function cardVideos(grid, idx) {
+    if (!grid) return;
+    [...grid.children].forEach((card, k) => {
+      const o = C.overview[idx[k]], im = card.querySelector(".ov-img img");
+      if (!o || !o.vid || !im) return;
+      const v = document.createElement("video");
+      Object.assign(v, { className: "ov-vid", muted: true, loop: true, autoplay: true, playsInline: true, preload: "metadata", poster: `videos/sp/${o.vid}.webp` });
+      v.setAttribute("muted", ""); v.setAttribute("playsinline", ""); v.setAttribute("aria-hidden", "true");
+      v.src = `videos/sp/${o.vid}.mp4`;
+      im.replaceWith(v);
+      vio ? vio.observe(v) : play(v);
+    });
+  }
+  if (hotGrid) cardVideos(hotGrid, hotGrid.dataset.hot.split(",").map(Number));
 
   const ovBody = $("#ovBody");
 
@@ -436,6 +462,7 @@
     $("#lbCap").textContent = `${lbName} · ${lbIdx + 1} / ${lbList.length}`;
   }
   function openLightbox(list, i, name) { lbList = list; lbName = name; lbShow(i); if (!lb.open) lb.showModal(); }
+  window.ipLightbox = openLightbox;   // extras.js dùng để mở ảnh feedback
   $("#lbClose").onclick = () => lb.close();
   $("#lbPrev").onclick = () => lbShow(lbIdx - 1);
   $("#lbNext").onclick = () => lbShow(lbIdx + 1);
@@ -447,8 +474,8 @@
   // vẽ một dải ảnh nhỏ; chạm ảnh nào thì mở xem lớn từ ảnh đó
   function renderGallery(box, key, name) {
     const nums = C.gallery[key] || [];
-    const big = nums.map(n => `images/gallery/${key}-${n}.jpg`);
-    box.innerHTML = nums.map((n, i) => `<button type="button" class="g-thumb" data-i="${i}" aria-label="Xem ảnh ${i + 1} của ${esc(name)}"><img src="images/gallery/${key}-${n}-s.jpg" alt="" loading="lazy"></button>`).join("");
+    const big = nums.map(n => `images/gallery/${key}-${n}.webp`);
+    box.innerHTML = nums.map((n, i) => `<button type="button" class="g-thumb" data-i="${i}" aria-label="Xem ảnh ${i + 1} của ${esc(name)}"><img src="images/gallery/${key}-${n}-s.webp" alt="" loading="lazy"></button>`).join("");
     box.querySelectorAll(".g-thumb").forEach(b => b.onclick = () => openLightbox(big, +b.dataset.i, name));
     box.dataset.key = key;
   }
@@ -506,7 +533,28 @@
   // khung trượt ảnh: ảnh lớn + nút ‹ › để qua ảnh khác; chạm ảnh để xem lớn
   // dir: 1 = qua ảnh sau (ảnh mới trượt từ phải vào), -1 = ảnh trước
   function carShow(fig, dir = 0) {
-    const img = fig.querySelector("img"), src = fig._list[fig._i];
+    const img = fig.querySelector("img"), src = fig._list[fig._i], isVid = src.endsWith(".mp4");
+    let vid = fig.querySelector(".car-vid");
+    if (isVid && !vid) {
+      vid = document.createElement("video"); vid.className = "car-vid";
+      vid.muted = true; vid.loop = true; vid.playsInline = true; vid.autoplay = true; vid.setAttribute("playsinline", ""); vid.setAttribute("muted", "");
+      img.parentElement.appendChild(vid);
+    }
+    fig.classList.toggle("on-vid", isVid);
+    if (vid) {
+      if (isVid) {
+        if (!vid.src.endsWith(src)) { vid.poster = src.replace(".mp4", ".webp"); vid.src = src; }
+        const pr = vid.play(); if (pr) pr.catch(() => {});
+        if (!fig._vt && window.ipTrack) { fig._vt = 1; window.ipTrack("xem-video-sp-" + fig.dataset.key, "Video sản phẩm " + fig._name); }
+      } else vid.pause();
+    }
+    if (isVid) {
+      fig.querySelector(".car-count").textContent = `${String(fig._i + 1).padStart(2, "0")} / ${String(fig._list.length).padStart(2, "0")}`;
+      const sp0 = $("#" + fig.dataset.spread);
+      if (sp0) sp0.querySelectorAll(".g-thumb").forEach((t, i) => t.classList.toggle("on", i === fig._i));
+      if (dir) anim(vid, [{ opacity: 0, transform: `translateX(${dir * 28}px)` }, { opacity: 1, transform: "none" }], { duration: 380, easing: "cubic-bezier(.2,.7,.2,1)" });
+      return;
+    }
     fig.querySelector(".car-count").textContent = `${String(fig._i + 1).padStart(2, "0")} / ${String(fig._list.length).padStart(2, "0")}`;
     img.alt = `${fig._name}, ảnh ${fig._i + 1}`;
     if (img.getAttribute("src") === src) return;
@@ -516,7 +564,7 @@
     if (sp) sp.querySelectorAll(".g-thumb").forEach((t, i) => t.classList.toggle("on", i === fig._i));
   }
   function loadCarousel(fig, key, name) {
-    fig._list = (C.gallery[key] || []).map(n => `images/gallery/${key}-${n}.jpg`);
+    fig._list = ((C.galleryVideos || {})[key] || []).map(v => `videos/sp/${v}.mp4`).concat((C.gallery[key] || []).map(n => `images/gallery/${key}-${n}.webp`));
     fig._name = name; fig._i = 0; fig.dataset.key = key;
     carShow(fig);
     const sp = $("#" + fig.dataset.spread);
@@ -524,7 +572,7 @@
   }
   // "dàn ra tất cả ảnh": trải ảnh thành lưới nhỏ (bay ra lần lượt); "đóng lại" gom vào
   function paintSpread(fig, sp) {
-    sp.innerHTML = fig._list.map((src, i) => `<button type="button" class="g-thumb${i === fig._i ? " on" : ""}" data-i="${i}" aria-label="Xem ảnh ${i + 1} của ${esc(fig._name)}"><img src="${src.replace(".jpg", "-s.jpg")}" alt="" loading="lazy"></button>`).join("");
+    sp.innerHTML = fig._list.map((src, i) => `<button type="button" class="g-thumb${i === fig._i ? " on" : ""}" data-i="${i}" aria-label="Xem ảnh ${i + 1} của ${esc(fig._name)}"><img src="${src.endsWith(".mp4") ? src.replace(".mp4", ".webp") : src.replace(".webp", "-s.webp")}" alt="" loading="lazy">${src.endsWith(".mp4") ? '<span class="g-play">▶</span>' : ""}</button>`).join("");
     sp.querySelectorAll(".g-thumb").forEach((b, i) => {
       b.onclick = () => { const d = +b.dataset.i > fig._i ? 1 : -1; fig._i = +b.dataset.i; carShow(fig, d); };
       anim(b, [{ opacity: 0, transform: `translateY(-18px) rotate(${rand(-12, 12)}deg) scale(.8)` }, { opacity: 1, transform: "none" }], { duration: 420, delay: i * 45, easing: "cubic-bezier(.34,1.4,.64,1)", fill: "backwards" });
@@ -548,7 +596,7 @@
     const step = d => { fig._i = (fig._i + d + fig._list.length) % fig._list.length; carShow(fig, d); };
     fig.querySelector(".prev").onclick = e => { e.preventDefault(); e.stopPropagation(); step(-1); };
     fig.querySelector(".next").onclick = e => { e.preventDefault(); e.stopPropagation(); step(1); };
-    fig.querySelector("img").onclick = () => openLightbox(fig._list, fig._i, fig._name);
+    fig.querySelector("img").onclick = () => { const ims = fig._list.filter(s => !s.endsWith(".mp4")); openLightbox(ims, Math.max(0, ims.indexOf(fig._list[fig._i])), fig._name); };
     let x0 = null;   // vuốt ngang để qua ảnh
     fig.addEventListener("touchstart", e => { x0 = e.touches[0].clientX; }, { passive: true });
     fig.addEventListener("touchend", e => { if (x0 === null) return; const d = e.changedTouches[0].clientX - x0; if (Math.abs(d) > 40) step(d < 0 ? 1 : -1); x0 = null; });
@@ -566,7 +614,7 @@
     </button>`).join("");
   $$(".btab").forEach(b => b.onclick = () => selectBowl(b.dataset.id));
 
-  $("#innerPick").innerHTML = C.bowlInner.map(i => `<label><input type="radio" name="inner" value="${i.id}" ${bs.inner === i.id ? "checked" : ""}><span>Lòng inox · ${esc(i.label)}</span></label>`).join("");
+  $("#innerPick").innerHTML = C.bowlInner.map(i => `<label><input type="radio" name="inner" value="${i.id}" ${bs.inner === i.id ? "checked" : ""}><span>Lòng inox · ${esc(i.label)}<small class="inner-size">${esc(i.size || "")}</small></span></label>`).join("");
   $$('#innerPick input').forEach(r => r.onchange = () => { bs.inner = r.value; $("#innerNote").textContent = C.bowlInner.find(i => i.id === bs.inner).note; });
   $("#innerNote").textContent = C.bowlInner[0].note;
 
@@ -618,9 +666,9 @@
     let mode = b.mix, msg = "";
     if ((mode === "combo" || mode === "solid") && (t.slug === "trang" || d.slug === "trang")) { mode = "split"; msg = "Dáng Ngôi Sao chưa có ảnh màu trắng, ảnh đang minh hoạ trên dáng Bông."; }
     if (mode === "none") { mode = "split"; msg = `Ảnh phối màu minh hoạ trên dáng Bông, màu trên ${b.short} tương tự nhé.`; }
-    // "solid": ảnh bát một màu (images/mix/sao2/<màu>.jpg), ghép nửa trên màu A + nửa dưới màu B
-    const srcTop = mode === "jelly" ? `images/mix/jelly/${t.slug}--${d.slug}.jpg` : mode === "combo" ? `images/mix/sao/${t.slug}--${d.slug}.jpg` : mode === "solid" ? `images/mix/sao2/${t.slug}.jpg` : `images/mix/bong/top-${t.slug}.jpg`;
-    const srcBase = mode === "combo" || mode === "jelly" ? srcTop : mode === "solid" ? `images/mix/sao2/${d.slug}.jpg` : `images/mix/bong/base-${d.slug}.jpg`;
+    // "solid": ảnh bát một màu (images/mix/sao2/<màu>.webp), ghép nửa trên màu A + nửa dưới màu B
+    const srcTop = mode === "jelly" ? `images/mix/jelly/${t.slug}--${d.slug}.webp` : mode === "combo" ? `images/mix/sao/${t.slug}--${d.slug}.webp` : mode === "solid" ? `images/mix/sao2/${t.slug}.webp` : `images/mix/bong/top-${t.slug}.webp`;
+    const srcBase = mode === "combo" || mode === "jelly" ? srcTop : mode === "solid" ? `images/mix/sao2/${d.slug}.webp` : `images/mix/bong/base-${d.slug}.webp`;
     box.classList.toggle("is-sao", mode === "combo");
     box.classList.toggle("is-sao2", mode === "solid");
     box.classList.toggle("is-jelly", mode === "jelly");
@@ -932,7 +980,7 @@
   function thumbOf(it) {
     const p = byId(it.productId), o = it.options;
     if (it.images?.length) return it.images[0];
-    if (o.topColor) { const t = colorBy(o.topColor), d = colorBy(o.baseColor), jb = C.bowls.find(b => b.id === "bat-jelly"); if (t && d && it.productId === "bat-jelly" && jb.tops.includes(t.name) && jb.bases.includes(d.name)) return `images/mix/jelly/${t.slug}--${d.slug}.jpg`; if (t && d && it.productId === "bat-sao" && t.slug !== "trang" && d.slug !== "trang") return `images/mix/sao2/${t.slug}.jpg`; if (t) return `images/mix/bong/top-${t.slug}.jpg`; }
+    if (o.topColor) { const t = colorBy(o.topColor), d = colorBy(o.baseColor), jb = C.bowls.find(b => b.id === "bat-jelly"); if (t && d && it.productId === "bat-jelly" && jb.tops.includes(t.name) && jb.bases.includes(d.name)) return `images/mix/jelly/${t.slug}--${d.slug}.webp`; if (t && d && it.productId === "bat-sao" && t.slug !== "trang" && d.slug !== "trang") return `images/mix/sao2/${t.slug}.webp`; if (t) return `images/mix/bong/top-${t.slug}.webp`; }
     const m = /bé (cún|mèo) (\d+)/.exec(o.design || "");
     if (m) return `images/cookie/${m[1] === "cún" ? "cun" : "meo"}-${m[2]}.webp`;
     return p.images[0];
@@ -1042,7 +1090,7 @@
   /* ============ con trỏ hướng dẫn ============ */
   // máy tính có chuột: rê vào chỗ bấm được thì hiện chữ đi kèm con trỏ
   const CURSOR = [
-    ["#folder", () => folderOpen ? "cất vào folder" : "mở folder"], [".cluster", "mở xấp ảnh"], [".flip-hit", "lật ảnh"], [".back", "lật lại"],
+    ["#folder", () => folderOpen ? "cất vào folder" : "mở folder"], [".cluster", "mở xấp ảnh"], [".flip-hit", "lật ảnh"], [".back", "chọn món"],
     [".ov-card", "xem & đặt"], [".pbtn", "chọn món này"], [".ck", "chọn bé này"], ["#breedList button", "chọn bé này"],
     [".btab", "đổi dáng bát"], [".sw-item", "chọn màu"], [".pat", "chọn hoạ tiết"], [".cbar", "chọn màu kem"], [".base-btn", "chọn đế bánh"],
     ["#btnMess", "xáo tung"], [".g-thumb", "xem ảnh lớn"], [".car-nav", "ảnh khác"], [".carousel img", "xem ảnh lớn"], [".uploader", "tải ảnh bé"]

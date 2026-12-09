@@ -80,7 +80,7 @@
     if (navigator.clipboard) navigator.clipboard.writeText(b.dataset.copy).then(done, () => {}); });
   function success(d) {
     try { localStorage.removeItem("ip_cart"); localStorage.removeItem("ip_last_order"); } catch (e) {}
-    if (EN || d.currency === "USD") return show(`<figure class="frame polaroid"><img src="images/hero-meo-an.jpg" alt=""><figcaption>thank you!</figcaption></figure>
+    if (EN || d.currency === "USD") return show(`<figure class="frame polaroid"><img src="images/hero-meo-an.webp" alt=""><figcaption>thank you!</figcaption></figure>
       <h1 class="title" style="font-size:3.4rem">order confirmed</h1>
       <div class="box">
         <p><b>Order no.:</b> ${code}</p>
@@ -89,7 +89,7 @@
         <p class="small">Questions? Message ${contact} with your order number.</p>
       </div>
       <p style="margin-top:1.5rem"><a class="btn" href="./">Back to shop</a></p>`);
-    show(`<figure class="frame polaroid"><img src="images/hero-meo-an.jpg" alt=""><figcaption>cảm ơn bạn nhen!</figcaption></figure>
+    show(`<figure class="frame polaroid"><img src="images/hero-meo-an.webp" alt=""><figcaption>cảm ơn bạn nhen!</figcaption></figure>
       <h1 class="title" style="font-size:3.4rem">đặt hàng thành công</h1>
       <div class="box">
         <p><b>Mã đơn:</b> ${code}</p>
@@ -121,7 +121,7 @@
     try { localStorage.removeItem("ip_cart"); localStorage.removeItem("ip_last_order"); } catch (e) {}
     document.title = "Đặt hàng thành công — intoPaws Studio";
     const pay = payInfo(code);
-    show(`<figure class="frame polaroid"><img src="images/hero-meo-an.jpg" alt=""><figcaption>cảm ơn bạn nhen!</figcaption></figure>
+    show(`<figure class="frame polaroid"><img src="images/hero-meo-an.webp" alt=""><figcaption>cảm ơn bạn nhen!</figcaption></figure>
       <h1 class="title" style="font-size:3.4rem">đặt hàng thành công</h1>
       <div class="box">
         <p><b>Mã đơn:</b> ${String(code).replace(/\D/g, "")}</p>
