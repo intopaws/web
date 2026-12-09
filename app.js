@@ -396,6 +396,7 @@
     $(".shop").hidden = !["bat", "keychain", "cookie", "noel", "dat-hang"].includes(id);
     const el = $("#" + id);
     if (changed) anim(el, [{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: "ease-out" });
+    if (changed && window.ipPage) window.ipPage(id);   // đếm lượt xem trang (analytics.js)
     markMenu(id);
     renderPager(id);
     const name = PAGES.find(p => p[0] === id)[1];
@@ -908,6 +909,7 @@
     saveCart();
     const cb = $("#cartBtn"); cb.classList.add("bump"); setTimeout(() => cb.classList.remove("bump"), 400);
     toast("Đã thêm vào giỏ rồi nè");
+    if (window.ipTrack) window.ipTrack("them-vao-gio-" + item.productId, "Thêm vào giỏ: " + ((byId(item.productId) || {}).name || item.productId));
   }
   function linePrice(it) { const p = byId(it.productId); return cents((P(p.price) + (it.options.charm ? P(C.CHARM_PRICE) : 0)) * it.qty); }
   function totals(country) {
