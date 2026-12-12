@@ -423,6 +423,9 @@
     const el = $("#" + id);
     if (changed) anim(el, [{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: "ease-out" });
     if (changed && window.ipPage) window.ipPage(id);   // đếm lượt xem trang (analytics.js)
+    // Meta Pixel: mở trang sản phẩm = ViewContent (meta-pixel.js)
+    if (changed && window.ipFb && ["tat-ca", "bat", "keychain", "cookie", "noel"].includes(id))
+      window.ipFb("ViewContent", { content_category: id, content_type: "product", currency: INTL ? "USD" : "VND" });
     markMenu(id);
     renderPager(id);
     const name = PAGES.find(p => p[0] === id)[1];
@@ -958,6 +961,12 @@
     const cb = $("#cartBtn"); cb.classList.add("bump"); setTimeout(() => cb.classList.remove("bump"), 400);
     toast("Đã thêm vào giỏ rồi nè");
     if (window.ipTrack) window.ipTrack("them-vao-gio-" + item.productId, "Thêm vào giỏ: " + ((byId(item.productId) || {}).name || item.productId));
+    // Meta Pixel: thêm vào giỏ (meta-pixel.js)
+    if (window.ipFb) {
+      let value = 0; try { value = linePrice(item); } catch (e) {}
+      window.ipFb("AddToCart", { content_ids: [item.productId], content_name: (byId(item.productId) || {}).name || item.productId,
+        content_type: "product", value, currency: INTL ? "USD" : "VND" });
+    }
   }
   function linePrice(it) { const p = byId(it.productId); return cents((P(p.price) + (it.options.charm ? P(C.CHARM_PRICE) : 0)) * it.qty); }
   function totals(country) {
@@ -1075,6 +1084,12 @@
       if (data.checkoutUrl && !pay) throw new Error(INTL ? "Unexpected payment link" : "Link thanh toán không hợp lệ");
       // khách VN chuyển khoản: giữ thông tin VietQR máy chủ trả về để trang kết quả vẽ mã QR
       if (!pay && data.pay) { try { sessionStorage.setItem("ip_pay", JSON.stringify(Object.assign({ code: String(data.orderCode), amount: data.amount }, data.pay))); } catch (e) {} }
+      // Meta Pixel: giữ giá trị đơn để trang kết quả gửi sự kiện Purchase (không có thông tin khách)
+      try {
+        const t = totals(customer.country);
+        localStorage.setItem("ip_px_order", JSON.stringify({ code: String(data.orderCode), value: (t && t.total) || Number(data.amount) || 0,
+          currency: INTL ? "USD" : "VND", ids: cart.map(it => it.productId) }));
+      } catch (e) {}
       location.href = pay || (base + "ket-qua.html?orderCode=" + encodeURIComponent(data.orderCode) + "&chat=1");
     } catch (ex) {
       err.innerHTML = INTL

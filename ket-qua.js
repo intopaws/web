@@ -14,6 +14,16 @@
 
   function show(html) { box.innerHTML = html; }
 
+  /* ---- Meta Pixel: gửi Purchase 1 lần cho mỗi đơn (meta-pixel.js) ---- */
+  function pixelPurchase(value, currency) {
+    if (!window.ipFbPurchase || !code) return;
+    let o = null;
+    try { o = JSON.parse(localStorage.getItem("ip_px_order") || "null"); } catch (e) {}
+    if (o && String(o.code) !== String(code)) o = null;
+    window.ipFbPurchase(code, value || (o && o.value) || 0, currency || (o && o.currency) || (EN ? "USD" : "VND"), o && o.ids);
+    try { localStorage.removeItem("ip_px_order"); } catch (e) {}
+  }
+
   /* ---- VietQR (chuẩn NAPAS 247): mã QR chuyển khoản có sẵn số tiền + nội dung ---- */
   const tlv = (id, v) => id + String(v.length).padStart(2, "0") + v;
   function crc16(str) {
@@ -80,6 +90,7 @@
     if (navigator.clipboard) navigator.clipboard.writeText(b.dataset.copy).then(done, () => {}); });
   function success(d) {
     try { localStorage.removeItem("ip_cart"); localStorage.removeItem("ip_last_order"); } catch (e) {}
+    pixelPurchase(Number(d.amount) || 0, d.currency === "USD" ? "USD" : (d.currency ? "VND" : ""));
     if (EN || d.currency === "USD") return show(`<figure class="frame polaroid"><img src="images/hero-meo-an.webp" alt=""><figcaption>thank you!</figcaption></figure>
       <h1 class="title" style="font-size:3.4rem">order confirmed</h1>
       <div class="box">
@@ -121,6 +132,7 @@
     try { localStorage.removeItem("ip_cart"); localStorage.removeItem("ip_last_order"); } catch (e) {}
     document.title = "Đặt hàng thành công — intoPaws Studio";
     const pay = payInfo(code);
+    pixelPurchase(pay ? pay.amount : 0, "VND");
     show(`<figure class="frame polaroid"><img src="images/hero-meo-an.webp" alt=""><figcaption>cảm ơn bạn nhen!</figcaption></figure>
       <h1 class="title" style="font-size:3.4rem">đặt hàng thành công</h1>
       <div class="box">
