@@ -32,6 +32,10 @@
     return lp + Math.ceil((kg - lw) / 0.5 - 1e-9) * X.shipPerExtraHalfKg;
   }
   const byId = id => C.products.find(p => p.id === id);
+  // size bát: giá và chiều cao theo từng size. Giỏ hàng cũ chưa có size thì tính là size Vừa
+  const sizeOf = (id, size) => { const b = C.bowls.find(x => x.id === id); return b ? b.sizes.find(s => s.id === size) || b.sizes.find(s => s.id === "vua") : null; };
+  const basePrice = (id, size) => (sizeOf(id, size) || byId(id)).price;
+  const minBowl = id => Math.min(...C.bowls.find(b => b.id === id).sizes.map(s => s.price));
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const rand = (a, b) => a + Math.random() * (b - a);
   const pickOne = arr => arr[Math.floor(Math.random() * arr.length)];
@@ -60,7 +64,7 @@
   };
 
   /* ============ dải tên chạy ngang ============ */
-  const MQ = [["bát bông", 319000, "#bat", "bat-bong"], ["bát ngôi sao", 289000, "#bat", "bat-sao"], ["bát jelly", 329000, "#bat", "bat-jelly"],
+  const MQ = [["bát bông", minBowl("bat-bong"), "#bat", "bat-bong"], ["bát ngôi sao", minBowl("bat-sao"), "#bat", "bat-sao"], ["bát jelly", minBowl("bat-jelly"), "#bat", "bat-jelly"],
     ["keychain custom", 199000, "#keychain"], ["móc khoá cookie", 97000, "#cookie", null, "san-moc-khoa"],
     ["pop socket cookie", 110000, "#cookie", null, "san-pop"], ["noel charm", 129000, "#noel"]];
   const mqHTML = dup => MQ.map(([n, p, href, bowl, pick]) =>
@@ -607,19 +611,35 @@
 
   /* ============ BÁT ============ */
   const COLORS = C.bowlColors, colorBy = n => COLORS.find(c => c.name === n);
-  const bs = { id: "bat-bong", inner: "sau", topColor: "Hồng", baseColor: "Xanh lá", qty: 1 };
+  const bs = { id: "bat-bong", size: "vua", topColor: "Hồng", baseColor: "Xanh lá", qty: 1 };
   const bowlOf = id => C.bowls.find(b => b.id === id);
   const bowlForm = $("#bowlForm");
 
   $("#bowlTabs").innerHTML = C.bowls.map((b, i) => `
-    <button type="button" class="btab" role="radio" aria-checked="false" data-id="${b.id}" style="--r:${[-1.5, 1, -.5][i]}deg" aria-label="Chọn bát ${esc(b.short)}, ${k(P(byId(b.id).price))}">
-      <img src="${b.hero}" alt=""><span><span class="t">${esc(b.short.toLowerCase())}</span><span class="mono">[ ${k(P(byId(b.id).price))} · ${esc(b.height)} ]</span></span>
+    <button type="button" class="btab" role="radio" aria-checked="false" data-id="${b.id}" style="--r:${[-1.5, 1, -.5][i]}deg" aria-label="Chọn bát ${esc(b.short)}, từ ${k(P(minBowl(b.id)))}">
+      <img src="${b.hero}" alt=""><span><span class="t">${esc(b.short.toLowerCase())}</span><span class="mono">[ ${INTL ? "from" : "từ"} ${k(P(minBowl(b.id)))} ]</span></span>
     </button>`).join("");
   $$(".btab").forEach(b => b.onclick = () => selectBowl(b.dataset.id));
 
-  $("#innerPick").innerHTML = C.bowlInner.map(i => `<label><input type="radio" name="inner" value="${i.id}" ${bs.inner === i.id ? "checked" : ""}><span>Lòng inox · ${esc(i.label)}<small class="inner-size">${esc(i.size || "")}</small></span></label>`).join("");
-  $$('#innerPick input').forEach(r => r.onchange = () => { bs.inner = r.value; $("#innerNote").textContent = C.bowlInner.find(i => i.id === bs.inner).note; });
-  $("#innerNote").textContent = C.bowlInner[0].note;
+
+  // chọn size: đổi giá, chiều cao và miệng bát; size Lớn dùng lòng inox 18cm nên không mua thêm dĩa 13.5cm được
+  function renderSizes(b) {
+    $("#sizePick").style.setProperty("--n", b.sizes.length);
+    $("#sizePick").innerHTML = b.sizes.map(s => `<label><input type="radio" name="size" value="${s.id}" ${bs.size === s.id ? "checked" : ""}><span>${esc(s.label)} · ${k(P(s.price))}<small class="inner-size">cao ${esc(s.height)}</small><small class="inner-size">miệng ${esc(s.mouth)}</small></span></label>`).join("");
+    $$("#sizePick input").forEach(r => r.onchange = () => { bs.size = r.value; paintSize(); });
+  }
+  function paintSize() {
+    const s = sizeOf(bs.id, bs.size), p = byId(bs.id);
+    // thông tin chi tiết nằm luôn trong note xanh cạnh ảnh
+    $("#bowlTags").innerHTML = [
+      ["size", s.label], ["cao", s.height], ["miệng bát", s.mouth], ["hợp với", s.fit], ["chống kiến", "ngăn nước"],
+      ["đế", "đệm silicon"], ["khắc tên", "miễn phí"], ["hoàn thiện", p.lead]
+    ].map(([k2, v]) => `<li><span class="k">${esc(k2)}</span><span class="v">${esc(v)}</span></li>`).join("");
+    $("#bowlPriceTag").textContent = INTL ? fmt(P(s.price)) : s.price.toLocaleString("vi-VN") + " đ";
+    $("#dishRow").hidden = !!s.noInner;
+    if (s.noInner) $("#dish").checked = false;
+    updateBowlTotal();
+  }
 
   // chữ tên màu được tô highlight đúng màu đó; nền sáng thì chữ nâu, nền đậm thì chữ trắng
   const inkOn = hex => {
@@ -651,15 +671,11 @@
     const p = byId(id);
     loadCarousel($("#bowlCar"), GAL_BOWL[id], p.name);
     $("#bowlName").textContent = `bát ${b.short.toLowerCase()}`;
-    // thông tin chi tiết nằm luôn trong note xanh cạnh ảnh
-    $("#bowlTags").innerHTML = [
-      ["kích thước", b.size], ["cao", b.height], ["hợp với", b.fit], ["nghiêng", "10°"],
-      ["chống kiến", "ngăn nước"], ["đế", "đệm silicon"], ["khắc tên", "miễn phí"], ["hoàn thiện", p.lead]
-    ].map(([k2, v]) => `<li><span class="k">${esc(k2)}</span><span class="v">${esc(v)}</span></li>`).join("");
-    $("#bowlPriceTag").textContent = INTL ? fmt(P(p.price)) : p.price.toLocaleString("vi-VN") + " đ";
+    bs.size = sizeOf(id, bs.size).id;
+    renderSizes(b); paintSize();
     popNote($(".bowl-stage:not(.ck-stage) .bowl-card"), $("#bowlPriceTag"));
     renderSwatches(b);
-    paintMix(); updateBowlTotal();
+    paintMix();
   }
 
   // xem trước phối màu bằng ảnh thật: ghép nửa trên màu A với nửa dưới màu B
@@ -683,18 +699,18 @@
     $$(".swlist").forEach(list => list.querySelectorAll(".sw-item").forEach(sw => sw.setAttribute("aria-checked", String(sw.dataset.c === bs[list.dataset.part]))));
   }
   function updateBowlTotal() {
-    const p = byId(bs.id), charm = $("#charm").checked ? P(C.CHARM_PRICE) : 0;
+    const price = basePrice(bs.id, bs.size), charm = ($("#charm").checked ? P(C.CHARM_PRICE) : 0) + ($("#dish").checked ? P(C.DISH_PRICE) : 0);
     $("#bowlQty").textContent = bs.qty;
-    $("#bowlTotal").textContent = fmt((P(p.price) + charm) * bs.qty);
+    $("#bowlTotal").textContent = fmt((P(price) + charm) * bs.qty);
   }
   $("#petName").addEventListener("input", () => { $("#bowlError").textContent = ""; });
-  $("#charm").onchange = updateBowlTotal;
+  $("#charm").onchange = $("#dish").onchange = updateBowlTotal;
   bowlForm.querySelectorAll("[data-q]").forEach(b => b.onclick = () => { bs.qty = Math.max(1, Math.min(20, bs.qty + +b.dataset.q)); updateBowlTotal(); });
   bowlForm.onsubmit = e => {
     e.preventDefault();
     const petName = bowlForm.petName.value.trim();
     if (!petName) { $("#bowlError").textContent = "Bạn điền tên bé để mình khắc lên bát nhé."; bowlForm.petName.focus(); return; }
-    const options = { inner: bs.inner, topColor: bs.topColor, baseColor: bs.baseColor, petName, charm: $("#charm").checked };
+    const options = { size: bs.size, inner: "sau", topColor: bs.topColor, baseColor: bs.baseColor, petName, charm: $("#charm").checked, dish: $("#dish").checked };
     const note = bowlForm.note.value.trim(); if (note) options.note = note;
     addToCart({ productId: bs.id, qty: bs.qty, options, images: [] });
   };
@@ -949,6 +965,7 @@
   /* ============ GIỎ HÀNG ============ */
   let cart = [];
   try { cart = JSON.parse(localStorage.getItem("ip_cart") || "[]"); } catch (e) { cart = []; }
+  cart.forEach(it => { const sz = sizeOf(it.productId, (it.options || {}).size); if (sz) it.options.size = sz.id; });
   function saveCart() {
     try { localStorage.setItem("ip_cart", JSON.stringify(cart)); }
     catch (e) { /* ảnh quá nặng cho localStorage: giữ trong bộ nhớ */ }
@@ -968,7 +985,7 @@
         content_type: "product", value, currency: INTL ? "USD" : "VND" });
     }
   }
-  function linePrice(it) { const p = byId(it.productId); return cents((P(p.price) + (it.options.charm ? P(C.CHARM_PRICE) : 0)) * it.qty); }
+  function linePrice(it) { return cents((P(basePrice(it.productId, it.options.size)) + (it.options.charm ? P(C.CHARM_PRICE) : 0) + (it.options.dish ? P(C.DISH_PRICE) : 0)) * it.qty); }
   function totals(country) {
     const sub = cents(cart.reduce((s, it) => s + (byId(it.productId) ? linePrice(it) : 0), 0));
     if (INTL) { const ship = sub === 0 ? 0 : intlShip(cart, country); return { sub, ship, total: ship == null ? null : cents(sub + ship) }; }
@@ -977,12 +994,15 @@
   }
   function describe(it) {
     const o = it.options, out = [];
-    if (o.inner) out.push(C.bowlInner.find(i => i.id === o.inner)?.label);
+    const sz = sizeOf(it.productId, o.size);
+    if (sz) out.push(`Size ${sz.label} · cao ${sz.height}`);
+    if (o.inner === "nong") out.push(C.bowlInner.find(i => i.id === o.inner)?.label);
     if (o.topColor) out.push(`Trên ${o.topColor} / Đế ${o.baseColor}`);
     if (o.petName) out.push(`Tên: ${o.petName}`);
     if (o.species) out.push(o.species + (o.breed ? ` · ${o.breed}` : ""));
     if (o.design) out.push(o.design);
     if (o.charm) out.push("+ Charm");
+    if (o.dish) out.push("+ Dĩa inox nông");
     if (it.images?.length) out.push(`${it.images.length} ảnh`);
     return out.filter(Boolean).map(esc).join(" · ");
   }
@@ -1107,7 +1127,7 @@
   const CURSOR = [
     ["#folder", () => folderOpen ? "cất vào folder" : "mở folder"], [".cluster", "mở xấp ảnh"], [".flip-hit", "lật ảnh"], [".back", "chọn món"],
     [".ov-card", "xem & đặt"], [".pbtn", "chọn món này"], [".ck", "chọn bé này"], ["#breedList button", "chọn bé này"],
-    [".btab", "đổi dáng bát"], [".sw-item", "chọn màu"], [".pat", "chọn hoạ tiết"], [".cbar", "chọn màu kem"], [".base-btn", "chọn đế bánh"],
+    [".btab", "đổi dáng bát"], ["#sizePick label", "chọn size"], [".sw-item", "chọn màu"], [".pat", "chọn hoạ tiết"], [".cbar", "chọn màu kem"], [".base-btn", "chọn đế bánh"],
     ["#btnMess", "xáo tung"], [".g-thumb", "xem ảnh lớn"], [".car-nav", "ảnh khác"], [".carousel img", "xem ảnh lớn"], [".uploader", "tải ảnh bé"]
   ];
   const hint = $("#cursorHint");

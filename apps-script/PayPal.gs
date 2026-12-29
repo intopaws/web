@@ -60,7 +60,7 @@ function intlShip_(items) {
 function intlQuoteLines_(lines, country) {
   if (INTL.countries.indexOf(country) < 0) throw new Error("Sorry, we don't ship to this country yet");
   lines.forEach(function (l) {
-    l.unit = cents_(intlUsd_(l.p.price) + (l.charm ? intlUsd_(CHARM_PRICE) : 0));
+    l.unit = cents_(intlUsd_(l.p.price) + (l.charm ? intlUsd_(CHARM_PRICE) : 0) + (l.dish ? intlUsd_(DISH_PRICE) : 0));
     l.total = cents_(l.unit * l.qty);
   });
   const sub = cents_(lines.reduce(function (s, l) { return s + l.total; }, 0));
@@ -168,7 +168,7 @@ function paypalCreateOrder_(orderCode, quote, returnUrl, cancelUrl) {
         }
       },
       items: quote.lines.map(function (l) {
-        return { name: String(INTL_NAMES[l.it.productId] || l.p.name).slice(0, 127) + (l.charm ? " + engraved charm" : ""), quantity: String(l.qty),
+        return { name: String(INTL_NAMES[l.it.productId] || l.p.name).slice(0, 80) + (l.p.sizeEn ? " - " + l.p.sizeEn : "") + (l.charm ? " + engraved charm" : "") + (l.dish ? " + shallow dish" : ""), quantity: String(l.qty),
                  unit_amount: { currency_code: "USD", value: l.unit.toFixed(2) }, category: "PHYSICAL_GOODS" };
       })
     }],

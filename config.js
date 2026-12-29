@@ -64,6 +64,9 @@ window.INTOPAWS = {
     { id: "nong", label: "Dĩa nông", size: "Ø13.5 · sâu 2cm", note: "Ø13.5cm, sâu 2cm, bé ăn pate dễ hơn" }
   ],
   CHARM_PRICE: 49000,
+  DISH_PRICE: 20000,        // mua thêm dĩa inox nông (sửa cả DISH_PRICE trong Apps Script)
+  // sizes: giá + chiều cao + miệng bát từng size (giống phân loại trên Shopee). Sửa giá ở đây thì sửa cả
+  //   BOWL_SIZES trong Apps Script (Mã.gs). noInner = size không dùng được dĩa nông 13.5cm.
   // Thông tin từng dáng bát. mix: cách xem trước phối màu
   //   "split" = ghép nửa trên/nửa dưới từ ảnh từng màu (images/mix/bong/top-*.webp, base-*.jpg)
   //   "combo" = ảnh chụp sẵn từng cặp màu (images/mix/sao/<trên>--<đế>.webp)
@@ -71,11 +74,22 @@ window.INTOPAWS = {
   //   "jelly" = ảnh chụp sẵn từng cặp (images/mix/jelly/<trên>--<đế>.webp); tops/bases = các màu được chọn
   //   "none"  = chưa có ảnh từng màu
   bowls: [
-    { id: "bat-bong", short: "Bông", size: "18×18cm", height: "12cm", fit: "vừa vặn", mix: "split",
+    { id: "bat-bong", short: "Bông", sizes: [
+        { id: "nho", label: "Nhỏ", height: "10cm", mouth: "14cm", price: 279000, fit: "cún con, mèo con" },
+        { id: "vua", label: "Vừa", height: "12cm", mouth: "14cm", price: 319000, fit: "mèo, cún vừa" },
+        { id: "lon", label: "Lớn", height: "17cm", mouth: "18cm", price: 345000, fit: "cún lớn", noInner: true } ],
+      mix: "split",
       hero: "images/home/bong-hero.webp", tags: ["bát ăn", "chống kiến", "bông hoa", "nhiều màu", "cho", "công chúa", "méo meo", "gâu gâu"] },
-    { id: "bat-sao", short: "Ngôi Sao", size: "20×22cm", height: "11cm", fit: "bé chân ngắn", mix: "solid", tops: ["Xanh lá", "Xanh dương", "Hồng", "Tím", "Đỏ", "Vàng", "Xanh ngọc"], bases: ["Xanh lá", "Xanh dương", "Hồng", "Tím", "Đỏ", "Vàng", "Xanh ngọc"],
+    { id: "bat-sao", short: "Ngôi Sao", sizes: [
+        { id: "nho", label: "Nhỏ", height: "10cm", mouth: "14cm", price: 279000, fit: "cún con, mèo con" },
+        { id: "vua", label: "Vừa", height: "12cm", mouth: "14cm", price: 319000, fit: "mèo, cún vừa" } ],
+      mix: "solid", tops: ["Xanh lá", "Xanh dương", "Hồng", "Tím", "Đỏ", "Vàng", "Xanh ngọc"], bases: ["Xanh lá", "Xanh dương", "Hồng", "Tím", "Đỏ", "Vàng", "Xanh ngọc"],
       hero: "images/gallery/sao-1.webp", tags: ["bát ăn", "chống kiến", "ngôi sao", "dáng thấp", "cho", "bé", "chân ngắn"] },
-    { id: "bat-jelly", short: "Jelly", size: "19×19cm", height: "16cm", fit: "bé lớn", mix: "jelly",
+    { id: "bat-jelly", short: "Jelly", sizes: [
+        { id: "nho", label: "Nhỏ", height: "10cm", mouth: "14cm", price: 279000, fit: "cún con, mèo con" },
+        { id: "vua", label: "Vừa", height: "14cm", mouth: "14cm", price: 319000, fit: "mèo, cún vừa" },
+        { id: "lon", label: "Lớn", height: "17cm", mouth: "18cm", price: 345000, fit: "cún lớn", noInner: true } ],
+      mix: "jelly",
       tops: ["Đỏ", "Hồng", "Tím", "Vàng", "Xanh dương", "Xanh lá", "Xanh ngọc"], bases: ["Kem", "Nâu socola", "Hồng", "Xanh baby"],
       hero: "images/gallery/jelly-1.webp", tags: ["bát ăn", "chống kiến", "dáng thạch", "cao nhất", "cho", "bé", "lớn"] }
   ],
@@ -112,10 +126,10 @@ window.INTOPAWS = {
      5 xấp ảnh rải trên "sổ tay". Mỗi xấp 6 ảnh; ảnh cùng một sản phẩm/khách được kẹp chung (sets).
      link: "#bat" kèm bowl (chọn sẵn dáng bát) hoặc pick (chọn sẵn ô giá cookie); "ig" = mở Instagram */
   home: [
-    { id: "bat", title: "bát ăn", note: "3 dáng · khắc tên bé", info: "chống kiến · 8 màu", price: "từ 289K", sets: [
-      { name: "Bát Bông", price: "319K", caption: "vừa vặn, dễ thương", link: "#bat", bowl: "bat-bong", imgs: ["images/gallery/bong-1.webp", "images/gallery/bong-3.webp"] },
-      { name: "Bát Ngôi Sao", price: "289K", caption: "cho bé chân ngắn", link: "#bat", bowl: "bat-sao", imgs: ["images/gallery/sao-1.webp", "images/gallery/sao-9.webp"] },
-      { name: "Bát Jelly", price: "329K", caption: "cao nhất, cho bé lớn", link: "#bat", bowl: "bat-jelly", imgs: ["images/gallery/jelly-1.webp", "images/gallery/jelly-4.webp"] }
+    { id: "bat", title: "bát ăn", note: "3 dáng · khắc tên bé", info: "chống kiến · 8 màu", price: "từ 279K", sets: [
+      { name: "Bát Bông", price: "279K–345K", caption: "3 size, cao 10–17cm", link: "#bat", bowl: "bat-bong", imgs: ["images/gallery/bong-1.webp", "images/gallery/bong-3.webp"] },
+      { name: "Bát Ngôi Sao", price: "279K–319K", caption: "2 size, cao 10–12cm", link: "#bat", bowl: "bat-sao", imgs: ["images/gallery/sao-1.webp", "images/gallery/sao-9.webp"] },
+      { name: "Bát Jelly", price: "279K–345K", caption: "3 size, cao 10–17cm", link: "#bat", bowl: "bat-jelly", imgs: ["images/gallery/jelly-1.webp", "images/gallery/jelly-4.webp"] }
     ] },
     { id: "key", title: "keychain thủ công", note: "resin vẽ tay theo bé", info: "vẽ tay theo ảnh bé", price: "199K", sets: [
       { name: "Keychain thủ công", price: "199K", caption: "vẽ tay từ ảnh bé bạn gửi", link: "#keychain", imgs: ["images/gallery/key-1.webp", "images/gallery/key-3.webp", "images/gallery/key-4.webp", "images/gallery/key-2.webp", "images/gallery/key-12.webp", "images/gallery/key-8.webp"] }
@@ -133,9 +147,9 @@ window.INTOPAWS = {
   ],
   // Phần "tất cả sản phẩm": mỗi thẻ mở đúng tab và chọn sẵn món (bowl = dáng bát, pick = ô giá cookie)
   overview: [
-    { name: "Bát Bông", price: "319K", note: "18×18cm · cao 12cm", img: "images/gallery/bong-1.webp", href: "#bat", bowl: "bat-bong", hot: true, vid: "bong-1" },
-    { name: "Bát Ngôi Sao", price: "289K", note: "dáng thấp, bé chân ngắn", img: "images/gallery/sao-1.webp", href: "#bat", bowl: "bat-sao", hot: true, vid: "sao-1" },
-    { name: "Bát Jelly", price: "329K", note: "cao 16cm, bé lớn", img: "images/gallery/jelly-1.webp", href: "#bat", bowl: "bat-jelly" },
+    { name: "Bát Bông", price: "279K–345K", note: "3 size · cao 10–17cm", img: "images/gallery/bong-1.webp", href: "#bat", bowl: "bat-bong", hot: true, vid: "bong-1" },
+    { name: "Bát Ngôi Sao", price: "279K–319K", note: "2 size · cao 10–12cm", img: "images/gallery/sao-1.webp", href: "#bat", bowl: "bat-sao", hot: true, vid: "sao-1" },
+    { name: "Bát Jelly", price: "279K–345K", note: "3 size · cao 10–17cm", img: "images/gallery/jelly-1.webp", href: "#bat", bowl: "bat-jelly" },
     { name: "Keychain thủ công", price: "199K", note: "resin vẽ tay theo bé", img: "images/gallery/key-3.webp", href: "#keychain", hot: true, vid: "key-3" },
     { name: "Móc khoá Cookie", price: "97K–185K", note: "13 mẫu sẵn hoặc vẽ theo bé", img: "images/home/cookie-1.webp", href: "#cookie", pick: "san-moc-khoa" },
     { name: "Pop socket Cookie", price: "110K–218K", note: "gắn lưng điện thoại", img: "images/home/ck-b.webp", href: "#cookie", pick: "san-pop" },
@@ -155,11 +169,11 @@ window.INTOPAWS = {
 
   products: [
     /* ---------- BÁT ---------- */
-    { id: "bat-sao", group: "living", type: "bowl", name: "Bát Ngôi Sao", price: 289000,
+    { id: "bat-sao", group: "living", type: "bowl", name: "Bát Ngôi Sao", price: 319000,
       images: ["images/gallery/sao-1.webp"], specs: ["Nghiêng 10°", "Ngăn nước chống kiến, tháo lắp được", "Đệm silicon chống trượt"], lead: "2–5 ngày" },
     { id: "bat-bong", group: "living", type: "bowl", name: "Bát Bông", price: 319000,
       images: ["images/home/bong-hero.webp"], specs: ["Nghiêng 10°", "Ngăn nước chống kiến, tháo lắp được", "Đệm silicon chống trượt"], lead: "2–5 ngày" },
-    { id: "bat-jelly", group: "living", type: "bowl", name: "Bát Jelly", price: 329000,
+    { id: "bat-jelly", group: "living", type: "bowl", name: "Bát Jelly", price: 319000,
       images: ["images/gallery/jelly-1.webp"], specs: ["Nghiêng 10°", "Ngăn nước chống kiến, tháo lắp được", "Đệm silicon chống trượt"], lead: "2–5 ngày" },
 
     /* ---------- VẼ THEO BÉ ---------- */

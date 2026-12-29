@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Meow+Script&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=138">
+<link rel="stylesheet" href="styles.css?v=140">
 </head>
 <body>
 <a class="skip" href="#main">Bỏ qua, vào nội dung chính</a>
@@ -144,15 +144,6 @@
           <div class="box bowl-pick">
           <p class="box-h mono">[ 1 ] chọn bát</p>
           <div class="bowl-tabs" role="radiogroup" aria-label="Chọn dáng bát" id="bowlTabs"></div>
-          <details class="qa">
-            <summary><span class="qa-q">?</span> bé nhà mình hợp bát cao bao nhiêu</summary>
-            <ul class="qa-a">
-              <li><b>Ngôi Sao · cao 11cm</b> dáng thấp, hợp bé chân ngắn: corgi, mèo munchkin, mèo con.</li>
-              <li><b>Bông · cao 12cm</b> vừa vặn với đa số mèo và chó nhỏ.</li>
-              <li><b>Jelly · cao 16cm</b> hợp bé lớn, chó chân dài, đỡ phải cúi.</li>
-              <li>Mẹo: bát nên cao ngang khoảng khuỷu chân trước của bé khi đứng. Chưa chắc thì nhắn shop kèm ảnh bé, mình tư vấn.</li>
-            </ul>
-          </details>
           <div class="bowl-stage">
             <span class="sheet st1" aria-hidden="true"></span><span class="sheet st2" aria-hidden="true"></span>
             <figure class="bowl-hero carousel" id="bowlCar">
@@ -184,7 +175,21 @@
 
         <form class="col bowl-form" id="bowlForm" novalidate>
           <div class="box">
-          <p class="box-h mono">[ 2 ] phối màu</p>
+          <p class="box-h mono">[ 2 ] chọn size</p>
+          <div class="inner-pick size-pick" role="radiogroup" aria-label="Chọn size bát" id="sizePick"></div>
+          <details class="qa">
+            <summary><span class="qa-q">?</span> bé nhà mình hợp bát cao bao nhiêu</summary>
+            <ul class="qa-a">
+              <li><b>Size Nhỏ · cao 10cm</b> hợp cún con, mèo con.</li>
+              <li><b>Size Vừa · cao 12–14cm</b> hợp mèo, cún nhỏ và vừa. Ngôi Sao và Bông cao 12cm, Jelly cao 14cm.</li>
+              <li><b>Size Lớn · cao 17cm</b> hợp cún lớn, miệng bát 18cm. Có ở dáng Bông và Jelly.</li>
+              <li>Mẹo: bát nên cao ngang khoảng khuỷu chân trước của bé khi đứng. Chưa chắc thì nhắn shop kèm ảnh bé, mình tư vấn.</li>
+            </ul>
+          </details>
+          </div>
+
+          <div class="box">
+          <p class="box-h mono">[ 3 ] phối màu</p>
           <div class="mixer">
             <fieldset class="vellum mix-card upper"><legend class="v-title">phần trên</legend>
               <div class="v-list mono swlist" data-part="topColor" role="radiogroup" aria-label="Màu phần trên"></div></fieldset>
@@ -199,20 +204,13 @@
           </div>
 
           <div class="box">
-          <p class="box-h mono">[ 3 ] đặt hàng</p>
-          <div class="inner-pick" role="radiogroup" aria-label="Chọn lòng inox" id="innerPick"></div>
-          <p class="inner-note small" id="innerNote" hidden></p>
-          <details class="qa">
-            <summary><span class="qa-q">?</span> bát sâu hay dĩa nông</summary>
-            <ul class="qa-a">
-              <li><b>Bát sâu</b> loại tiêu chuẩn, đựng được nhiều hạt hoặc nước, ít văng.</li>
-              <li><b>Dĩa nông</b> hợp bé mặt tịt (mèo Anh lông ngắn, Ba Tư, pug), bé không bị chạm râu, dễ ăn pate.</li>
-            </ul>
-          </details>
+          <p class="box-h mono">[ 4 ] đặt hàng</p>
+          <p class="inner-note small">Bát đã kèm sẵn lòng inox.</p>
           <div class="order-row">
             <label class="field"><span class="mono">[ TÊN BÉ ĐỂ KHẮC ]*</span><input name="petName" id="petName" required maxlength="20" placeholder="VD: Tỏi" autocomplete="off"></label>
             <label class="field"><span class="mono">[ YÊU CẦU THÊM ]</span><input name="note" maxlength="200" placeholder="Kiểu chữ, mẫu charm…"></label>
             <label class="check"><input type="checkbox" name="charm" id="charm"><span data-intl-html="Add an engraved charm on the outside &lt;b class=&quot;hl&quot;&gt;+$2.99&lt;/b&gt;">Thêm charm khắc bên ngoài bát <b class="hl">+49K</b></span></label>
+            <label class="check" id="dishRow"><input type="checkbox" name="dish" id="dish"><span><span data-intl-html="Add an extra shallow steel dish &lt;b class=&quot;hl&quot;&gt;+$1.99&lt;/b&gt;">Mua thêm dĩa inox nông <b class="hl">+20K</b></span><small class="inner-size">Ø13.5 · sâu 2cm, dễ ăn pate, hợp bé mặt tịt</small></span></label>
             <div class="buy">
               <div class="qty" aria-label="Số lượng"><button type="button" data-q="-1" aria-label="Bớt một">−</button><b id="bowlQty" aria-live="polite">1</b><button type="button" data-q="1" aria-label="Thêm một">+</button></div>
               <p class="total" id="bowlTotal">319.000đ</p>
@@ -487,7 +485,7 @@
     </div>
   </div>
   <div class="f-bottom mono">
-    <span>© 2026 intoPaws Studio · TP.HCM · v2026.12.09.5</span>
+    <span>© 2026 intoPaws Studio · TP.HCM · v2026.12.29</span>
     <button class="f-link mono" id="motionBtn" aria-pressed="false" aria-label="Bật hoặc tắt chuyển động trên trang">[ tắt chuyển động ]</button>
   </div>
 </footer>
@@ -529,12 +527,12 @@
 <!-- con trỏ chuột kèm chữ hướng dẫn (chỉ hiện trên máy tính có chuột) -->
 <div class="cursor-hint" id="cursorHint" aria-hidden="true"><span class="ring"></span><span class="txt mono"></span></div>
 
-<script src="config.js?v=138"></script>
-<script src="analytics.js?v=138"></script>
-<script src="meta-pixel.js?v=139"></script>
+<script src="config.js?v=140"></script>
+<script src="analytics.js?v=140"></script>
+<script src="meta-pixel.js?v=140"></script>
 <script data-goatcounter="https://intopaws.goatcounter.com/count" data-goatcounter-settings='{"no_onload": true}' async src="https://gc.zgo.at/count.js"></script>
-<script src="app.js?v=139"></script>
-<script src="extras.js?v=138"></script>
-<script src="i18n-en.js?v=138"></script>
+<script src="app.js?v=140"></script>
+<script src="extras.js?v=140"></script>
+<script src="i18n-en.js?v=140"></script>
 </body>
 </html>
