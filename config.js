@@ -63,7 +63,7 @@ window.INTOPAWS = {
     { id: "sau", label: "Bát sâu", size: "Ø14 · sâu 4cm", note: "Ø14cm, sâu 4cm, loại tiêu chuẩn" },
     { id: "nong", label: "Dĩa nông", size: "Ø13.5 · sâu 2cm", note: "Ø13.5cm, sâu 2cm, bé ăn pate dễ hơn" }
   ],
-  CHARM_PRICE: 49000,
+  CHARM_PRICE: 0,           // charm khắc miễn phí (sửa cả CHARM_PRICE trong Apps Script)
   DISH_PRICE: 20000,        // mua thêm dĩa inox nông (sửa cả DISH_PRICE trong Apps Script)
   // sizes: giá + chiều cao + miệng bát từng size (giống phân loại trên Shopee). Sửa giá ở đây thì sửa cả
   //   BOWL_SIZES trong Apps Script (Mã.gs). noInner = size không dùng được dĩa nông 13.5cm.

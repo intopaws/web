@@ -41,7 +41,7 @@ const INTL_NAMES = {
 };
 
 /* ---------- tính tiền (server là nơi quyết định giá) ---------- */
-function intlUsd_(vnd) { return Math.ceil((vnd / INTL.RATE + INTL.FIX) / (1 - INTL.FEE) * (INTL.MARKUP || 1)) - 0.01; }
+function intlUsd_(vnd) { return !vnd ? 0 : Math.ceil((vnd / INTL.RATE + INTL.FIX) / (1 - INTL.FEE) * (INTL.MARKUP || 1)) - 0.01; }
 function cents_(n) { return Math.round(n * 100) / 100; }
 
 function intlShip_(items) {
